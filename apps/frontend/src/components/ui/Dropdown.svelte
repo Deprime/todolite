@@ -80,7 +80,7 @@
         <button
           type="button"
           role="menuitem"
-          class="flex w-full items-center gap-3 px-4 py-2.5 text-left text-xs/snug transition-colors duration-150 active:bg-surface disabled:pointer-events-none disabled:opacity-40 {item.danger
+          class="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm/snug transition-colors duration-150 active:bg-surface disabled:pointer-events-none disabled:opacity-40 {item.danger
             ? 'text-danger'
             : ''}"
           disabled={item.disabled}

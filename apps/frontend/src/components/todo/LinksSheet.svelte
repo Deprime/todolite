@@ -76,7 +76,7 @@
   {:else if status === 'failed'}
     <Button variant="secondary" size="sm" onclick={load}>{t.common.retry}</Button>
   {:else if shares.length === 0}
-    <p class="flex items-center gap-2 py-2 text-xs/snug text-muted">
+    <p class="flex items-center gap-2 py-2 text-sm/snug text-muted">
       <Link size={18} aria-hidden="true" />
       {t.share.noLinks}
     </p>

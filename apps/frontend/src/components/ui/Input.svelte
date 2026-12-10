@@ -53,7 +53,7 @@
     data-autofocus={autofocus || undefined}
     aria-invalid={error ? 'true' : undefined}
     aria-describedby={error ? `${id}-error` : undefined}
-    class="h-11 w-full rounded-xl bg-surface px-3 text-xs/snug transition-[box-shadow] duration-150 outline-none placeholder:text-hint focus:ring-2 focus:ring-btn/40"
+    class="h-11 w-full rounded-xl bg-surface px-3 text-sm/snug transition-[box-shadow] duration-150 outline-none placeholder:text-hint focus:ring-2 focus:ring-btn/40"
   />
   {#if error}
     <p class="mt-1 text-xs text-danger" id={`${id}-error`}>{error}</p>

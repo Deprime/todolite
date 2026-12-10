@@ -44,7 +44,7 @@
           <X size={20} aria-hidden="true" />
         </IconButton>
       {/if}
-      <div class="text-xs/snug">
+      <div class="text-sm/snug">
         {@render children()}
       </div>
       {#if footer}

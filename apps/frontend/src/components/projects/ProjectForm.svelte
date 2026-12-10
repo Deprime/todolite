@@ -90,7 +90,7 @@
         bind:value={description}
         maxlength={MAX_PROJECT_DESCRIPTION_LENGTH}
         rows="2"
-        class="w-full resize-none rounded-xl bg-surface px-3 py-2.5 text-xs/snug outline-none focus:ring-2 focus:ring-btn/40"
+        class="w-full resize-none rounded-xl bg-surface px-3 py-2.5 text-sm/snug outline-none focus:ring-2 focus:ring-btn/40"
       ></textarea>
     </div>
 

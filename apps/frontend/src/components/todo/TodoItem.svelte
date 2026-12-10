@@ -97,7 +97,7 @@
       <input
         bind:this={editInput}
         bind:value={draft}
-        class="h-10 w-full rounded-lg bg-canvas px-2 text-xs/snug ring-2 ring-btn/40 outline-none"
+        class="h-10 w-full rounded-lg bg-canvas px-2 text-sm/snug ring-2 ring-btn/40 outline-none"
         maxlength={MAX_TITLE_LENGTH}
         enterkeyhint="done"
         aria-label={t.list.editTask}
@@ -107,7 +107,7 @@
     {:else}
       <button
         type="button"
-        class="w-full py-2 text-left text-xs/snug wrap-break-word
+        class="w-full py-2 text-left text-sm/snug wrap-break-word
          {item.status === 'done' ? 'text-muted line-through' : ''}"
         title={t.common.edit}
         {disabled}

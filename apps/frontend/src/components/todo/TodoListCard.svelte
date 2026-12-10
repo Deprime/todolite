@@ -22,7 +22,7 @@
 >
   <span class="min-w-0 flex-1">
     <span class="flex items-center gap-1.5">
-      <span class="truncate text-xs/snug font-semibold">{list.title}</span>
+      <span class="truncate text-sm/snug font-semibold">{list.title}</span>
       {#if shared}
         <span
           class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface text-muted"

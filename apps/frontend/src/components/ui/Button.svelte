@@ -41,7 +41,7 @@
   {type}
   class="inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-[opacity,transform,background-color] duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 {variants[
     variant
-  ]} {size === 'sm' ? 'h-9 px-3 text-sm' : 'h-11 px-4 text-xs/snug'} {block
+  ]} {size === 'sm' ? 'h-9 px-3 text-sm' : 'h-11 px-4 text-sm/snug'} {block
     ? 'w-full'
     : ''} {className}"
   disabled={disabled || loading}

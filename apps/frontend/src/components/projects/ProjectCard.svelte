@@ -28,7 +28,7 @@
     {project.icon ?? '📁'}
   </span>
   <span class="min-w-0 flex-1">
-    <span class="block truncate text-xs/snug font-semibold">{project.name}</span>
+    <span class="block truncate text-sm/snug font-semibold">{project.name}</span>
     <span class="mt-0.5 block text-xs text-muted">
       {stats.listsCount}
       {plural(stats.listsCount, t.home.lists)}

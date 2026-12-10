@@ -123,7 +123,7 @@
         <ul class="flex flex-col gap-1" aria-label={data.list.title}>
           {#each data.items as item, index (index)}
             <li
-              class="flex items-center gap-1 rounded-xl bg-section py-0.5 pr-0.5 pl-3 text-xs/snug break-words {item.status ===
+              class="flex items-center gap-1 rounded-xl bg-section py-0.5 pr-0.5 pl-3 text-sm/snug break-words {item.status ===
               'done'
                 ? 'text-muted line-through'
                 : ''}"

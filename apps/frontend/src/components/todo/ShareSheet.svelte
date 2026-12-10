@@ -96,7 +96,7 @@
   {#if phase === 'preparing'}
     <p class="py-2 text-sm text-muted">{t.share.preparing}</p>
   {:else if phase === 'failed'}
-    <p class="py-2 text-xs/snug text-danger">{message}</p>
+    <p class="py-2 text-sm/snug text-danger">{message}</p>
   {:else if prepared}
     {#if phase === 'cancelled'}
       <p class="mb-3 text-sm text-muted">{t.share.cancelled}.</p>

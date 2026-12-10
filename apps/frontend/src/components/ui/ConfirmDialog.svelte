@@ -29,7 +29,7 @@
 </script>
 
 <Modal {open} {title} onClose={onCancel}>
-  <p class="text-xs/snug leading-relaxed text-muted">{message}</p>
+  <p class="text-sm/snug leading-relaxed text-muted">{message}</p>
   {#snippet footer()}
     <Button variant="ghost" onclick={onCancel} disabled={loading}>{t.common.cancel}</Button>
     <Button

@@ -156,7 +156,7 @@
           <li class="flex items-center gap-3 px-3 py-2.5">
             <Avatar user={member.user} />
             <div class="min-w-0 flex-1">
-              <p class="truncate text-xs/snug font-medium">
+              <p class="truncate text-sm/snug font-medium">
                 {fullName(member.user)}
                 {#if member.userId === session.user?.id}
                   <span class="text-muted">({t.team.you})</span>
