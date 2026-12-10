@@ -89,6 +89,7 @@ class TelegramBridge {
   private prepare(): void {
     try {
       initSdk();
+      initData.restore();
       miniApp.mountSync();
       themeParams.mountSync();
       miniApp.bindCssVars();
