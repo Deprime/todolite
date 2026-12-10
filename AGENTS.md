@@ -118,6 +118,9 @@ packages/shared/src/     Типы, zod-схемы, константы, enums, у
 - Контейнер стартует от root только ради `chown /app/data` (платформы вроде Railway монтируют тома
   от root) и сразу переключается на `bun` через `su-exec`. Что должно выполняться от `bun`,
   пишите в entrypoint после блока `if [ "$(id -u)" = "0" ]`.
+- В `Dockerfile` нельзя объявлять `VOLUME`: Railway из-за неё отклоняет всю сборку. Том для
+  Compose объявлен в `docker-compose.yml`, для Railway подключается в панели — в обоих случаях
+  это `/app/data`.
 - `chmod 444` на Windows не делает файл read-only для SQLite: такой тест помечайте
   `test.skipIf(process.platform === 'win32')` и проверяйте сценарий в Linux-контейнере.
 - Пустой именованный том в Docker Desktop получает владельца из образа. Чтобы воспроизвести том

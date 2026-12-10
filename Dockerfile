@@ -43,10 +43,12 @@ COPY --chmod=0555 scripts/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.
 # root, which a non-root user cannot write to; the entrypoint hands the data directory to `bun`
 # and switches to that user before anything else runs. `su-exec` does the switch with `exec`, so
 # the server keeps PID 1 and receives SIGTERM itself.
+# No VOLUME instruction on purpose: Railway rejects the whole build because of it. The data
+# directory is /app/data everywhere — docker-compose.yml names a volume there, and on Railway the
+# volume is attached in the service settings.
 RUN apk add --no-cache su-exec \
     && mkdir -p /app/data \
     && chown bun:bun /app/data
-VOLUME /app/data
 EXPOSE 3000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
