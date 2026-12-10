@@ -119,7 +119,6 @@
       {#if ready}
         <Button size="sm" onclick={() => (shareOpen = true)}>
           <Share2 size={16} aria-hidden="true" />
-          {t.list.share}
         </Button>
         <Dropdown items={menuItems} label={t.common.moreActions} iconTrigger>
           <Ellipsis size={20} aria-hidden="true" />
@@ -129,7 +128,7 @@
   </PageHeader>
 
   <div
-    class="flex flex-1 flex-col px-4 pt-3"
+    class="flex flex-1 flex-col px-2 pt-3"
     use:sortable={{
       onDrop: (ids) => todoList.reorder(ids),
       onStart: () => {
@@ -161,7 +160,7 @@
         </EmptyState>
       {:else}
         <ul
-          class="flex flex-col gap-1 {dragging ? 'select-none' : ''}"
+          class="flex flex-col gap-0.5 {dragging ? 'select-none' : ''}"
           aria-label={detail.list.title}
         >
           {#each detail.items as item (item.id)}
@@ -182,7 +181,7 @@
   </div>
 
   {#if ready}
-    <div class="mx-auto w-full max-w-lg px-4">
+    <div class="mx-auto w-full max-w-lg px-2">
       <TodoItemCreate
         count={detail?.items.length ?? 0}
         onAdd={(title) => todoList.addItem(title)}

@@ -21,6 +21,7 @@
     onDelete(item: TodoItemDto): void;
   }
 
+  // Props
   let { item, sortable = true, disabled = false, onToggle, onRename, onDelete }: Props = $props();
 
   // Текст задачи редактируется прямо в строке: отдельной страницы нет.
@@ -77,45 +78,6 @@
   class="todo-row flex items-center gap-1 rounded-xl bg-section py-0.5 pr-0.5 pl-1"
   data-sortable-id={item.id}
 >
-  {#if sortable}
-    <button
-      type="button"
-      class="flex h-10 w-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-hint active:text-link disabled:opacity-40"
-      data-drag-handle
-      aria-label={t.list.dragHandle}
-      {disabled}
-    >
-      <GripVertical size={18} aria-hidden="true" />
-    </button>
-  {/if}
-
-  <div class="min-w-0 flex-1 py-1">
-    {#if editing}
-      <input
-        bind:this={editInput}
-        bind:value={draft}
-        class="h-10 w-full rounded-lg bg-canvas px-2 text-[15px] ring-2 ring-btn/40 outline-none"
-        maxlength={MAX_TITLE_LENGTH}
-        enterkeyhint="done"
-        aria-label={t.list.editTask}
-        onkeydown={onKeydown}
-        onfocusout={onInputFocusOut}
-      />
-    {:else}
-      <button
-        type="button"
-        class="w-full py-2 text-left text-[15px] break-words {item.status === 'done'
-          ? 'text-muted line-through'
-          : ''}"
-        title={t.common.edit}
-        {disabled}
-        onclick={startEdit}
-      >
-        {item.title}
-      </button>
-    {/if}
-  </div>
-
   {#if editing}
     <!-- Нажатие не уводит фокус из поля: строка остаётся в режиме редактирования до click. -->
     <IconButton
@@ -128,6 +90,44 @@
     </IconButton>
   {:else}
     <TodoStatusCheckbox status={item.status} onclick={() => onToggle(item)} {disabled} />
+  {/if}
+
+  <div class="min-w-0 flex-1 py-1">
+    {#if editing}
+      <input
+        bind:this={editInput}
+        bind:value={draft}
+        class="h-10 w-full rounded-lg bg-canvas px-2 text-xs/snug ring-2 ring-btn/40 outline-none"
+        maxlength={MAX_TITLE_LENGTH}
+        enterkeyhint="done"
+        aria-label={t.list.editTask}
+        onkeydown={onKeydown}
+        onfocusout={onInputFocusOut}
+      />
+    {:else}
+      <button
+        type="button"
+        class="w-full py-2 text-left text-xs/snug wrap-break-word
+         {item.status === 'done' ? 'text-muted line-through' : ''}"
+        title={t.common.edit}
+        {disabled}
+        onclick={startEdit}
+      >
+        {item.title}
+      </button>
+    {/if}
+  </div>
+
+  {#if sortable}
+    <button
+      type="button"
+      class="flex h-10 w-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-hint active:text-link disabled:opacity-40"
+      data-drag-handle
+      aria-label={t.list.dragHandle}
+      {disabled}
+    >
+      <GripVertical size={18} aria-hidden="true" />
+    </button>
   {/if}
 </div>
 

@@ -73,6 +73,7 @@
   const shareViaBot = () => {
     if (!prepared) return;
     if (telegram.switchInline(prepared.fallbackQuery)) onClose();
+    else toasts.show(t.share.inlineUnavailable);
   };
 
   const copyLink = async () => {
@@ -95,27 +96,34 @@
   {#if phase === 'preparing'}
     <p class="py-2 text-sm text-muted">{t.share.preparing}</p>
   {:else if phase === 'failed'}
-    <p class="py-2 text-[15px] text-danger">{message}</p>
+    <p class="py-2 text-xs/snug text-danger">{message}</p>
   {:else if prepared}
     {#if phase === 'cancelled'}
       <p class="mb-3 text-sm text-muted">{t.share.cancelled}.</p>
     {:else if phase === 'ready'}
       <p class="mb-3 text-sm text-muted">
-        {telegram.available ? t.share.chooseChatHint : t.share.browserHint}
+        {canShareDirectly
+          ? t.share.chooseChatHint
+          : telegram.available
+            ? t.share.viaBotHint
+            : t.share.browserHint}
       </p>
     {/if}
 
-    <div class="flex items-center gap-2 rounded-xl bg-surface px-3 py-2">
-      <code class="min-w-0 flex-1 truncate text-xs text-muted">{prepared.share.url}</code>
-      <button
-        type="button"
-        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-link active:bg-divider"
-        aria-label={t.share.copyLink}
-        onclick={copyLink}
-      >
-        <Copy size={18} aria-hidden="true" />
-      </button>
-    </div>
+    <details class="text-sm text-muted">
+      <summary class="cursor-pointer py-2">{t.share.viewLink}</summary>
+      <div class="flex items-center gap-2 rounded-xl bg-surface px-3 py-2">
+        <code class="min-w-0 flex-1 truncate text-xs text-muted">{prepared.share.url}</code>
+        <button
+          type="button"
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-link active:bg-divider"
+          aria-label={t.share.copyLink}
+          onclick={copyLink}
+        >
+          <Copy size={18} aria-hidden="true" />
+        </button>
+      </div>
+    </details>
   {/if}
 
   {#snippet footer()}
@@ -128,20 +136,19 @@
         <Send size={18} aria-hidden="true" />
         {t.share.chooseChat}
       </Button>
-      <Button variant="secondary" onclick={shareViaBot} title={t.share.viaBotHint}>
-        <Share2 size={18} aria-hidden="true" />
-        {t.share.viaBotShort}
-      </Button>
+      {#if phase === 'cancelled'}
+        <Button variant="secondary" onclick={shareViaBot} title={t.share.viaBotHint}>
+          <Share2 size={18} aria-hidden="true" />
+          {t.share.viaBotShort}
+        </Button>
+      {/if}
     {:else if prepared && telegram.available}
       <Button block onclick={shareViaBot}>
         <Share2 size={18} aria-hidden="true" />
-        {t.share.viaBot}
+        {t.share.chooseChat}
       </Button>
     {:else if prepared}
-      <Button block variant="secondary" onclick={copyLink}>
-        <Copy size={18} aria-hidden="true" />
-        {t.share.copyLink}
-      </Button>
+      <Button block variant="secondary" onclick={onClose}>{t.common.close}</Button>
     {/if}
   {/snippet}
 </BottomSheet>

@@ -46,7 +46,7 @@
     <input
       bind:this={input}
       bind:value
-      class="h-11 min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-hint"
+      class="h-11 min-w-0 flex-1 bg-transparent text-xs/snug outline-none placeholder:text-hint"
       maxlength={MAX_TITLE_LENGTH}
       placeholder={full
         ? format(t.list.limitReached, { limit: MAX_ITEMS_PER_LIST })
