@@ -1,0 +1,26 @@
+{
+  "name": "@todolite/backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Hono + Bun backend: REST API, Telegram bot and sync worker",
+  "scripts": {
+    "dev": "bun --watch src/index.ts",
+    "start": "bun src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "bun src/db/migrate-cli.ts",
+    "proto": "bun src/proto/telegram-prototype.ts"
+  },
+  "dependencies": {
+    "@todolite/shared": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "grammy": "^1.48.0",
+    "hono": "^4.13.24",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "bun-types": "^1.4.5",
+    "drizzle-kit": "^0.31.11"
+  }
+}

@@ -1,0 +1,147 @@
+<script lang="ts">
+  import type { PrepareShareResponse } from '@todolite/shared';
+  import Copy from '@lucide/svelte/icons/copy';
+  import Eye from '@lucide/svelte/icons/eye';
+  import Send from '@lucide/svelte/icons/send';
+  import Share2 from '@lucide/svelte/icons/share-2';
+
+  import { t } from '../../lib/texts';
+  import { ApiError, api } from '../../services/api';
+  import { telegram } from '../../services/telegram';
+  import { toasts } from '../../stores/toast.svelte';
+  import BottomSheet from '../ui/BottomSheet.svelte';
+  import Button from '../ui/Button.svelte';
+
+  interface Props {
+    open: boolean;
+    listId: string;
+    /** Список ещё не публиковался: показываем предупреждение о доступе по ссылке. */
+    firstPublication: boolean;
+    onClose(): void;
+  }
+
+  let { open, listId, firstPublication, onClose }: Props = $props();
+
+  let prepared = $state<PrepareShareResponse | null>(null);
+  let phase = $state<'preparing' | 'ready' | 'sending' | 'cancelled' | 'failed'>('preparing');
+  let message = $state('');
+  /** Ответы, пришедшие после закрытия или повторного открытия, игнорируются. */
+  let request = 0;
+
+  const canShareDirectly = $derived(
+    phase !== 'failed' &&
+      prepared !== null &&
+      prepared.preparedMessageId !== null &&
+      telegram.canSharePrepared(),
+  );
+
+  $effect(() => {
+    if (!open) return;
+    prepared = null;
+    message = '';
+    phase = 'preparing';
+    const current = ++request;
+    void (async () => {
+      try {
+        const result = await api.lists.prepareShare(listId);
+        if (current !== request) return;
+        prepared = result;
+        phase = 'ready';
+      } catch (error) {
+        if (current !== request) return;
+        message = error instanceof ApiError ? error.message : t.errors.unknown;
+        phase = 'failed';
+      }
+    })();
+  });
+
+  /** Основной способ: нативный выбор чата и отправка подготовленного сообщения. */
+  const shareViaChat = async () => {
+    if (!prepared?.preparedMessageId) return;
+    phase = 'sending';
+    const outcome = await telegram.sharePrepared(prepared.preparedMessageId);
+    if (outcome === 'sent') {
+      toasts.success(t.share.sent);
+      onClose();
+    } else {
+      // Отмена или сбой: пользователь видит резервный способ и копирование ссылки.
+      phase = 'cancelled';
+    }
+  };
+
+  /** Резервный способ: запрос бота подставляется в поле ввода выбранного чата. */
+  const shareViaBot = () => {
+    if (!prepared) return;
+    if (telegram.switchInline(prepared.fallbackQuery)) onClose();
+  };
+
+  const copyLink = async () => {
+    if (!prepared) return;
+    toasts.show((await telegram.copy(prepared.share.url)) ? t.share.linkCopied : t.errors.unknown);
+  };
+</script>
+
+<BottomSheet {open} title={t.share.sheetTitle} {onClose}>
+  {#if firstPublication}
+    <section
+      class="mb-4 flex gap-3 rounded-xl bg-surface p-3 text-sm"
+      aria-label={t.share.warningTitle}
+    >
+      <span class="mt-0.5 shrink-0 text-muted" aria-hidden="true"><Eye size={20} /></span>
+      <p class="text-muted">{t.share.warning}</p>
+    </section>
+  {/if}
+
+  {#if phase === 'preparing'}
+    <p class="py-2 text-sm text-muted">{t.share.preparing}</p>
+  {:else if phase === 'failed'}
+    <p class="py-2 text-[15px] text-danger">{message}</p>
+  {:else if prepared}
+    {#if phase === 'cancelled'}
+      <p class="mb-3 text-sm text-muted">{t.share.cancelled}.</p>
+    {:else if phase === 'ready'}
+      <p class="mb-3 text-sm text-muted">
+        {telegram.available ? t.share.chooseChatHint : t.share.browserHint}
+      </p>
+    {/if}
+
+    <div class="flex items-center gap-2 rounded-xl bg-surface px-3 py-2">
+      <code class="min-w-0 flex-1 truncate text-xs text-muted">{prepared.share.url}</code>
+      <button
+        type="button"
+        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-link active:bg-divider"
+        aria-label={t.share.copyLink}
+        onclick={copyLink}
+      >
+        <Copy size={18} aria-hidden="true" />
+      </button>
+    </div>
+  {/if}
+
+  {#snippet footer()}
+    {#if phase === 'failed'}
+      <Button block variant="secondary" onclick={onClose}>{t.common.close}</Button>
+    {:else if phase === 'sending'}
+      <Button block loading>{t.share.chooseChat}</Button>
+    {:else if canShareDirectly}
+      <Button block onclick={shareViaChat}>
+        <Send size={18} aria-hidden="true" />
+        {t.share.chooseChat}
+      </Button>
+      <Button variant="secondary" onclick={shareViaBot} title={t.share.viaBotHint}>
+        <Share2 size={18} aria-hidden="true" />
+        {t.share.viaBotShort}
+      </Button>
+    {:else if prepared && telegram.available}
+      <Button block onclick={shareViaBot}>
+        <Share2 size={18} aria-hidden="true" />
+        {t.share.viaBot}
+      </Button>
+    {:else if prepared}
+      <Button block variant="secondary" onclick={copyLink}>
+        <Copy size={18} aria-hidden="true" />
+        {t.share.copyLink}
+      </Button>
+    {/if}
+  {/snippet}
+</BottomSheet>

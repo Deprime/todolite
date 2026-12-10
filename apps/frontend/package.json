@@ -1,0 +1,26 @@
+{
+  "name": "@todolite/frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Svelte 5 frontend of the Telegram Mini App",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@lucide/svelte": "^1.89.0",
+    "@telegram-apps/sdk": "^3.11.8",
+    "@todolite/shared": "workspace:*",
+    "svelte": "^5.60.2"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.2"
+  }
+}

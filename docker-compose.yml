@@ -1,0 +1,32 @@
+# Single instance: SQLite and the sync worker are not designed to run in parallel.
+services:
+  app:
+    build: .
+    image: todolite:latest
+    container_name: todolite
+    restart: unless-stopped
+    # A tiny init forwards SIGTERM to the server (docker stop → graceful shutdown).
+    init: true
+    # All Telegram and session settings live in .env (see .env.example).
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      DATABASE_PATH: /app/data/app.sqlite
+    # Published on localhost only: a reverse proxy terminates HTTPS in front of it.
+    ports:
+      - '127.0.0.1:3000:3000'
+    volumes:
+      - todolite-data:/app/data
+    # The sync worker gets up to 20 s to finish a Telegram API call before being stopped.
+    stop_grace_period: 25s
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+
+volumes:
+  todolite-data:

@@ -1,0 +1,20 @@
+# Dependencies and build output are produced inside the image.
+**/node_modules
+**/dist
+**/.svelte-kit
+
+# Never ship secrets or runtime data into an image.
+.env
+.env.*
+data/
+*.log
+
+# Not needed at runtime.
+.git
+.gitignore
+.vscode
+.idea
+docs
+Dockerfile
+docker-compose.yml
+.dockerignore

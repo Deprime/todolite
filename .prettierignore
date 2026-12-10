@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.svelte-kit/
+bun.lock
+apps/backend/drizzle/
+data/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,106 @@
+@import 'tailwindcss';
+
+/* Dark variant is driven by the Telegram color scheme (set on <html data-theme>), with a
+   fallback to the system preference outside Telegram. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Semantic theme tokens. Telegram themeParams are mapped to --tg-theme-* at runtime by the
+   Mini Apps SDK; the fallbacks are used when the app is opened outside Telegram. */
+:root {
+  --app-bg: var(--tg-theme-bg-color, #ffffff);
+  --app-surface: var(--tg-theme-secondary-bg-color, #f4f4f5);
+  --app-section: var(--tg-theme-section-bg-color, #ffffff);
+  --app-text: var(--tg-theme-text-color, #111111);
+  --app-muted: var(--tg-theme-subtitle-text-color, #71717a);
+  --app-hint: var(--tg-theme-hint-color, #9ca3af);
+  --app-link: var(--tg-theme-link-color, #2563eb);
+  --app-accent: var(--tg-theme-accent-text-color, #2563eb);
+  --app-button: var(--tg-theme-button-color, #2563eb);
+  --app-button-text: var(--tg-theme-button-text-color, #ffffff);
+  --app-danger: var(--tg-theme-destructive-text-color, #dc2626);
+  --app-divider: var(--tg-theme-section-separator-color, #e4e4e7);
+  --app-header: var(--tg-theme-header-bg-color, #ffffff);
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --app-bg: var(--tg-theme-bg-color, #17212b);
+  --app-surface: var(--tg-theme-secondary-bg-color, #232e3c);
+  --app-section: var(--tg-theme-section-bg-color, #17212b);
+  --app-text: var(--tg-theme-text-color, #f5f5f5);
+  --app-muted: var(--tg-theme-subtitle-text-color, #a8b3c2);
+  --app-hint: var(--tg-theme-hint-color, #708499);
+  --app-link: var(--tg-theme-link-color, #6ab3f3);
+  --app-accent: var(--tg-theme-accent-text-color, #6ab3f3);
+  --app-button: var(--tg-theme-button-color, #5288c1);
+  --app-button-text: var(--tg-theme-button-text-color, #ffffff);
+  --app-danger: var(--tg-theme-destructive-text-color, #ef5b5b);
+  --app-divider: var(--tg-theme-section-separator-color, #0e1621);
+  --app-header: var(--tg-theme-header-bg-color, #17212b);
+  color-scheme: dark;
+}
+
+/* `inline` makes utilities reference the runtime variables directly, so Telegram theme
+   changes apply without re-generating any CSS. */
+@theme inline {
+  --color-canvas: var(--app-bg);
+  --color-surface: var(--app-surface);
+  --color-section: var(--app-section);
+  --color-ink: var(--app-text);
+  --color-muted: var(--app-muted);
+  --color-hint: var(--app-hint);
+  --color-link: var(--app-link);
+  --color-accent: var(--app-accent);
+  --color-btn: var(--app-button);
+  --color-btn-text: var(--app-button-text);
+  --color-danger: var(--app-danger);
+  --color-divider: var(--app-divider);
+  --color-header: var(--app-header);
+
+  --color-progress: #f59e0b;
+  --color-done: #16a34a;
+}
+
+@layer base {
+  html {
+    background-color: var(--app-bg);
+    color: var(--app-text);
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-family:
+      ui-sans-serif,
+      system-ui,
+      -apple-system,
+      'Segoe UI',
+      Roboto,
+      'Helvetica Neue',
+      Arial,
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  input,
+  textarea,
+  button,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--app-link);
+    outline-offset: 2px;
+  }
+}
