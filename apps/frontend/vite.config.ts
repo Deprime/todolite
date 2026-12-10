@@ -2,6 +2,10 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 
+// The backend takes its port from PORT in the root .env; scripts/dev.ts hands that environment
+// on to this process. 3000 is the default on both sides.
+const backendUrl = `http://127.0.0.1:${process.env.PORT || 3000}`;
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [tailwindcss(), svelte()],
@@ -11,7 +15,7 @@ export default defineConfig({
     // production, where the frontend is served by the backend process itself.
     proxy: {
       '/api': {
-        target: 'http://localhost:3000',
+        target: backendUrl,
         changeOrigin: false,
       },
     },

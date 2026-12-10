@@ -68,7 +68,9 @@ Base URL: `/api/v1`. Формат — JSON (UTF-8). Максимальный р�
 { "status": "ok", "database": "ok", "telegram": true, "syncWorker": true }
 ```
 
-`telegram` — настроен ли бот; `syncWorker` — запущен ли воркер синхронизации.
+`telegram` — есть ли клиент Bot API (бот настроен и не выключен через `BOT_MODE=off`);
+`syncWorker` — запущен ли воркер синхронизации. Это фактическое состояние процесса, а не только
+конфигурация.
 
 ## Auth
 

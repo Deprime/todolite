@@ -6,10 +6,10 @@ import { createApp } from './app.js';
 import type { AppContext } from './app/context.js';
 import { attachBotHandlers, createBotClient } from './bot/index.js';
 import { type BotHandle, startBot } from './bot/lifecycle.js';
-import { ConfigError, loadConfig } from './config/env.js';
-import { openDatabase, runMigrations } from './db/client.js';
+import { type AppConfig, ConfigError, loadConfig } from './config/env.js';
+import { type Db, type SqliteClient, openDatabase, runMigrations } from './db/client.js';
 import { createGrammyTelegramApi } from './services/grammy-telegram-api.js';
-import { createRootLogger } from './utils/logger.js';
+import { createRootLogger, type Logger } from './utils/logger.js';
 import { SyncWorker } from './workers/sync-worker.js';
 
 async function main(): Promise<void> {
@@ -35,8 +35,7 @@ async function main(): Promise<void> {
   }
 
   // Migrations run on startup: a fresh deployment is ready as soon as the process is up.
-  const { client, db } = openDatabase(resolve(config.databasePath));
-  runMigrations(db);
+  const { client, db } = openStorage(config, logger);
 
   // The bot client comes first: the application context exposes its API to the services.
   const bot = createBotClient(config);
@@ -56,7 +55,10 @@ async function main(): Promise<void> {
       ? webhookCallback(bot, 'hono', { secretToken: config.webhookSecret })
       : undefined;
 
-  const app = createApp(ctx, { webhookHandler });
+  const app = createApp(ctx, {
+    webhookHandler,
+    isSyncWorkerRunning: () => worker !== null,
+  });
   const worker = ctx.telegram && config.syncWorkerEnabled ? new SyncWorker(ctx) : null;
 
   let server;
@@ -130,6 +132,19 @@ async function main(): Promise<void> {
 
   process.on('SIGINT', () => void shutdown('SIGINT'));
   process.on('SIGTERM', () => void shutdown('SIGTERM'));
+}
+
+/** Opens the database and applies migrations. A database that cannot be used stops the app. */
+function openStorage(config: AppConfig, logger: Logger): { client: SqliteClient; db: Db } {
+  try {
+    const storage = openDatabase(resolve(config.databasePath));
+    runMigrations(storage.db);
+    return storage;
+  } catch (error) {
+    // A deployment problem, not a bug: one line naming the file instead of a stack trace.
+    logger.error(error instanceof Error ? error.message : String(error));
+    process.exit(1);
+  }
 }
 
 /** Bun reports a taken port as EADDRINUSE (or "address already in use" on some systems). */

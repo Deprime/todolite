@@ -6,7 +6,7 @@ import { MESSAGES } from '../config/messages.js';
 import { TELEGRAM_WEBHOOK_PATH } from '../config/paths.js';
 import { buildMiniAppDeepLink } from '../services/links.js';
 import { classifyTelegramError, type TelegramApiError } from '../services/telegram-api.js';
-import { ALLOWED_UPDATES } from './index.js';
+import { ALLOWED_UPDATES, POLLING_TIMEOUT_SEC } from './index.js';
 
 export interface BotHandle {
   stop(): Promise<void>;
@@ -104,6 +104,36 @@ async function configureBotProfile(bot: Bot, ctx: AppContext): Promise<void> {
 }
 
 /**
+ * Starts long polling and resolves once it is running.
+ *
+ * grammY's `start` resolves only when the bot stops, so it is never awaited: `onStart` is what
+ * makes the bot "running". A rejection is final (401, 409 — network errors are retried by grammY
+ * itself): before `onStart` it fails the start, after it `onStopped` reports a dead bot.
+ */
+function startLongPolling(
+  bot: Bot,
+  callbacks: { onStart(): void; onStopped(error: unknown): void },
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    let running = false;
+    bot
+      .start({
+        timeout: POLLING_TIMEOUT_SEC,
+        allowed_updates: [...ALLOWED_UPDATES],
+        onStart: () => {
+          running = true;
+          callbacks.onStart();
+          resolve();
+        },
+      })
+      .catch((error: unknown) => {
+        if (running) callbacks.onStopped(error);
+        else reject(error);
+      });
+  });
+}
+
+/**
  * Starts the bot in exactly one mode — long polling in development, webhook in production —
  * and returns a handle for the graceful shutdown.
  *
@@ -142,9 +172,10 @@ export async function startBot(
       } else {
         // Long polling and a webhook must never run at the same time.
         await bot.api.deleteWebhook({ drop_pending_updates: false });
-        await bot.start({
-          allowed_updates: [...ALLOWED_UPDATES],
+        await startLongPolling(bot, {
           onStart: () => logger.info('Long polling started'),
+          onStopped: (error) =>
+            logger.error('Long polling stopped: the bot no longer receives updates', { error }),
         });
       }
 

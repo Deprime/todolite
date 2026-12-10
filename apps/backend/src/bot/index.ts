@@ -1,4 +1,4 @@
-import { Bot, InlineKeyboard } from 'grammy';
+import { type ApiClientOptions, Bot, InlineKeyboard } from 'grammy';
 
 import type { AppContext } from '../app/context.js';
 import { MESSAGES } from '../config/messages.js';
@@ -7,7 +7,12 @@ import { buildMiniAppDeepLink, parseBotStartPayload } from '../services/links.js
 import { TelegramPublicationService } from '../services/telegram-publication-service.js';
 
 /** No API call may hang forever: it would stall the sync worker and the shutdown. */
-const API_TIMEOUT_MS = 20_000;
+export const API_TIMEOUT_MS = 20_000;
+/**
+ * Server-side wait of one long poll. It has to end before the client timeout: an idle poll must
+ * finish with Telegram's empty answer, not with a cancelled request followed by a pause.
+ */
+export const POLLING_TIMEOUT_SEC = (API_TIMEOUT_MS - 5_000) / 1000;
 
 /** Only the update types the bot handles are requested from Telegram. */
 export const ALLOWED_UPDATES = [
@@ -20,13 +25,13 @@ export const ALLOWED_UPDATES = [
 /**
  * grammy client of the configured bot, or null when the bot is off. Handlers are attached
  * separately (see attachBotHandlers) because they need the application context, which itself
- * needs the client's API.
+ * needs the client's API. `client` is the transport configuration; tests replace `fetch`.
  */
-export function createBotClient(config: AppConfig): Bot | null {
+export function createBotClient(config: AppConfig, client: ApiClientOptions = {}): Bot | null {
   const { botToken, botMode } = config;
   if (!config.telegramEnabled || !botToken || botMode === 'off') return null;
 
-  const bot = new Bot(botToken);
+  const bot = new Bot(botToken, { client });
   bot.api.config.use(async (previous, method, payload, signal) => {
     // grammy types the signal with a polyfill's AbortSignal: cast at the boundary.
     const combined = signal

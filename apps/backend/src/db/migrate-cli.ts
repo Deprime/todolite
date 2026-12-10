@@ -2,14 +2,20 @@
 // `bun run db:migrate`. The server also runs migrations on startup.
 import { resolve } from 'node:path';
 
-import { openDatabase, runMigrations } from './client.js';
+import { type SqliteClient, openDatabase, runMigrations } from './client.js';
 
-const databasePath = Bun.env.DATABASE_PATH ?? './data/app.sqlite';
+const path = resolve(Bun.env.DATABASE_PATH ?? './data/app.sqlite');
 
-const { client, db } = openDatabase(resolve(databasePath));
+let client: SqliteClient | undefined;
 try {
-  runMigrations(db);
-  console.info(`Migrations applied to ${resolve(databasePath)}`);
+  const storage = openDatabase(path);
+  client = storage.client;
+  runMigrations(storage.db);
+  console.info(`Migrations applied to ${path}`);
+} catch (error) {
+  // A database that cannot be opened or migrated is a deployment problem: one line, no stack trace.
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exit(1);
 } finally {
-  client.close();
+  client?.close();
 }

@@ -120,7 +120,8 @@ export interface DevAuthInfoResponse {
 export interface HealthResponse {
   status: 'ok' | 'error';
   database: 'ok' | 'error';
-  /** True when the Telegram bot is configured. */
+  /** True when the Bot API client exists: the bot is configured and not switched off. */
   telegram: boolean;
+  /** True when the sync worker is running. */
   syncWorker: boolean;
 }

@@ -27,6 +27,8 @@ const MAX_BODY_BYTES = 256 * 1024;
 export interface AppOptions {
   /** grammy webhook adapter; only for BOT_MODE=webhook. */
   webhookHandler?: MiddlewareHandler<AppEnv>;
+  /** True once the sync worker is started; the health endpoint reports it. */
+  isSyncWorkerRunning?(): boolean;
 }
 
 export function createApp(ctx: AppContext, options: AppOptions = {}): Hono<AppEnv> {
@@ -93,8 +95,10 @@ export function createApp(ctx: AppContext, options: AppOptions = {}): Hono<AppEn
     const body: HealthResponse = {
       status: database,
       database,
-      telegram: ctx.config.telegramEnabled,
-      syncWorker: ctx.config.syncWorkerEnabled,
+      // What is actually running, not what the configuration asks for: with BOT_MODE=off the bot
+      // is configured, but there is no Bot API client and no worker.
+      telegram: ctx.telegram !== null,
+      syncWorker: (options.isSyncWorkerRunning?.() ?? true) && ctx.config.syncWorkerEnabled,
     };
     return c.json(body, database === 'ok' ? 200 : 503);
   });

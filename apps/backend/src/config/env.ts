@@ -114,7 +114,10 @@ export class ConfigError extends Error {
 const DEV_FALLBACK_SECRET = 'dev-only-insecure-session-secret-do-not-use';
 
 export function loadConfig(env: Record<string, string | undefined>): AppConfig {
-  const parsed = envSchema.safeParse(env);
+  // `KEY=` in an env file means "not set", exactly like a missing line: .env.example keeps the
+  // optional variables as empty lines, and a copied file has to start as it is.
+  const defined = Object.fromEntries(Object.entries(env).filter(([, value]) => value?.trim()));
+  const parsed = envSchema.safeParse(defined);
   if (!parsed.success) {
     const details = parsed.error.issues
       .map((issue) => `${issue.path.join('.') || 'env'}: ${issue.message}`)

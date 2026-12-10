@@ -8,23 +8,23 @@
 
 Все команды — из корня репозитория. Нужен Bun 1.4.2+.
 
-| Команда                            | Что делает                                                        |
-| ---------------------------------- | ----------------------------------------------------------------- |
-| `bun install`                      | Зависимости всех workspace-пакетов (изолированная установка)      |
-| `bun run dev`                      | backend с авто-перезапуском (:3000) + Vite (:5173, прокси `/api`) |
-| `bun run dev:backend`              | только backend, `bun --watch`                                     |
-| `bun run dev:frontend`             | только Vite                                                       |
-| `bun run build`                    | production-сборка фронтенда в `apps/frontend/dist`                |
-| `bun run start`                    | backend, который отдаёт собранный фронтенд                        |
-| `bun run typecheck`                | `tsc` для shared и backend + `svelte-check` для frontend          |
-| `bun run lint`                     | ESLint                                                            |
-| `bun run format`                   | Prettier (запись); `format:check` — проверка                      |
-| `bun test`                         | Bun Test: backend и логика frontend                               |
-| `bun run db:generate`              | Сгенерировать миграцию из `apps/backend/src/db/schema.ts`         |
-| `bun run db:migrate`               | Применить миграции (`DATABASE_PATH`)                              |
-| `bun run db:backup`                | Резервная копия работающей базы (`VACUUM INTO`) с проверкой       |
-| `bun run db:audit`                 | Выражения Drizzle, которые построены, но не исполнены             |
-| `bun run --cwd apps/backend proto` | Прототип Telegram-интеграции (этап 0), нужен настоящий токен      |
+| Команда                            | Что делает                                                                                                   |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `bun install`                      | Зависимости всех workspace-пакетов (изолированная установка)                                                 |
+| `bun run dev`                      | backend с авто-перезапуском (`PORT` из `.env`, по умолчанию 3000) + Vite (:5173, прокси `/api` на этот порт) |
+| `bun run dev:backend`              | только backend, `bun --watch`                                                                                |
+| `bun run dev:frontend`             | только Vite                                                                                                  |
+| `bun run build`                    | production-сборка фронтенда в `apps/frontend/dist`                                                           |
+| `bun run start`                    | backend, который отдаёт собранный фронтенд                                                                   |
+| `bun run typecheck`                | `tsc` для shared и backend + `svelte-check` для frontend                                                     |
+| `bun run lint`                     | ESLint                                                                                                       |
+| `bun run format`                   | Prettier (запись); `format:check` — проверка                                                                 |
+| `bun test`                         | Bun Test: backend и логика frontend                                                                          |
+| `bun run db:generate`              | Сгенерировать миграцию из `apps/backend/src/db/schema.ts`                                                    |
+| `bun run db:migrate`               | Применить миграции (`DATABASE_PATH`)                                                                         |
+| `bun run db:backup`                | Резервная копия работающей базы (`VACUUM INTO`) с проверкой                                                  |
+| `bun run db:audit`                 | Выражения Drizzle, которые построены, но не исполнены                                                        |
+| `bun run --cwd apps/backend proto` | Прототип Telegram-интеграции (этап 0), нужен настоящий токен                                                 |
 
 Вложенные скрипты вызывайте как `bun run --cwd <пакет> <скрипт>`: форма
 `bun --cwd <пакет> run <скрипт>` в Bun 1.4 печатает справку и ничего не запускает, а конвейер
@@ -115,3 +115,18 @@ packages/shared/src/     Типы, zod-схемы, константы, enums, у
   `blur` уберёт кнопку из DOM раньше, чем сработает `click` (см. `TodoItem.svelte`).
 - Публикация в тестах создаёт уже выполненное задание синхронизации — считайте не абсолютное
   число заданий, а разницу.
+- Контейнер стартует от root только ради `chown /app/data` (платформы вроде Railway монтируют тома
+  от root) и сразу переключается на `bun` через `su-exec`. Что должно выполняться от `bun`,
+  пишите в entrypoint после блока `if [ "$(id -u)" = "0" ]`.
+- `chmod 444` на Windows не делает файл read-only для SQLite: такой тест помечайте
+  `test.skipIf(process.platform === 'win32')` и проверяйте сценарий в Linux-контейнере.
+- Пустой именованный том в Docker Desktop получает владельца из образа. Чтобы воспроизвести том
+  управляемой платформы (владелец `root`), том должен быть непустым.
+- `bot.start()` в grammy разрешается только после остановки бота. Не ждите его: о запуске
+  сигнализирует `onStart` (см. `startLongPolling` в `bot/lifecycle.ts`). Таймаут опроса должен
+  оставаться короче общего таймаута API (`POLLING_TIMEOUT_SEC` < `API_TIMEOUT_MS`).
+- Тесты запуска бота работают с настоящим клиентом grammy, где заменён только `fetch`. В тестовых
+  записях update команда должна нести сущность `bot_command` — иначе grammy не считает сообщение
+  командой и срабатывает общий обработчик.
+- Пустое значение в `.env` означает «переменная не задана». Новые необязательные переменные
+  добавляйте в `.env.example` пустыми: `config.test.ts` проверяет, что свежая копия стартует.

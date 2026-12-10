@@ -39,9 +39,13 @@ COPY apps/backend/drizzle apps/backend/drizzle
 COPY --from=frontend /app/apps/frontend/dist apps/frontend/dist
 COPY --chmod=0555 scripts/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
-# The SQLite volume is initialized from this directory, so it belongs to the runtime user.
-RUN mkdir -p /app/data && chown bun:bun /app/data
-USER bun
+# The image starts as root on purpose. Managed platforms (Railway, for one) mount volumes as
+# root, which a non-root user cannot write to; the entrypoint hands the data directory to `bun`
+# and switches to that user before anything else runs. `su-exec` does the switch with `exec`, so
+# the server keeps PID 1 and receives SIGTERM itself.
+RUN apk add --no-cache su-exec \
+    && mkdir -p /app/data \
+    && chown bun:bun /app/data
 VOLUME /app/data
 EXPOSE 3000
 

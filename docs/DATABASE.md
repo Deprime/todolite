@@ -234,14 +234,15 @@ docker compose start app
 docker compose down
 # из копии способа 1 (один файл):
 docker run --rm -v todolite_todolite-data:/data -v "$PWD/backups":/backup alpine \
-  sh -c "rm -f /data/app.sqlite* && cp /backup/todolite-YYYY-MM-DD.sqlite /data/app.sqlite && chown 1000:1000 /data/app.sqlite"
+  sh -c "rm -f /data/app.sqlite* && cp /backup/todolite-YYYY-MM-DD.sqlite /data/app.sqlite"
 # или из архива способа 2:
 docker run --rm -v todolite_todolite-data:/data -v "$PWD/backups":/backup alpine \
-  sh -c "rm -rf /data/* && tar -C /data -xzf /backup/todolite-YYYY-MM-DD.tar.gz && chown -R 1000:1000 /data"
+  sh -c "rm -rf /data/* && tar -C /data -xzf /backup/todolite-YYYY-MM-DD.tar.gz"
 docker compose up -d
 ```
 
-Файлы должны принадлежать пользователю контейнера (`uid 1000`). Проверено: сервер, поднятый на
-восстановленной копии, отдаёт команды и задачи, существовавшие на момент бэкапа.
+Владельца файлов менять вручную не нужно: команды выше создают их от root, а entrypoint при
+старте передаёт каталог базы пользователю `bun`. Проверено: сервер, поднятый на восстановленной
+копии, отдаёт команды и задачи, существовавшие на момент бэкапа.
 
 Проверить копию вручную: `bun -e "console.log(new (require('bun:sqlite').Database)(process.argv[1], { readonly: true }).query('PRAGMA integrity_check').get())" backups/todolite-YYYY-MM-DD.sqlite`.

@@ -10,6 +10,7 @@ import {
   type UserDto,
 } from '@todolite/shared';
 
+import { createApp } from '../app.js';
 import { ConfigError, loadConfig } from '../config/env.js';
 import { sessions, users } from '../db/schema.js';
 import { DEV_USERS } from '../modules/auth/auth.service.js';
@@ -534,6 +535,16 @@ describe('request hardening', () => {
     expect(unknown.headers.get('content-security-policy')).toContain("default-src 'self'");
     // Telegram Web embeds the Mini App in an iframe: framing must not be forbidden.
     expect(unknown.headers.get('x-frame-options')).toBeNull();
+  });
+
+  it('health reports what is running, not only what the configuration asks for', async () => {
+    // BOT_MODE=off: the bot is configured, but there is no Bot API client and no worker.
+    const configured = createTestContext({ telegram: null });
+    const withoutBot = createApp(configured.ctx, { isSyncWorkerRunning: () => false });
+    const health = await api<HealthResponse>(withoutBot, 'GET', '/api/v1/health');
+
+    expect(health.status).toBe(200);
+    expect(health.body).toMatchObject({ telegram: false, syncWorker: false });
   });
 
   it('returns the unified error format for internal errors without internals', async () => {
