@@ -1,13 +1,15 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { fade } from 'svelte/transition';
   import { parseStartParam } from '@todolite/shared/constants';
   import ListChecks from '@lucide/svelte/icons/list-checks';
   import WifiOff from '@lucide/svelte/icons/wifi-off';
 
   import { paths } from './lib/router';
-  import { t } from './lib/texts';
+  import { m } from './paraglide/messages.js';
+  import { loadFonts } from './services/fonts';
   import { telegram } from './services/telegram';
+  import { locale } from './stores/locale.svelte';
   import { router } from './stores/router.svelte';
   import { session } from './stores/session.svelte';
   import AppShell from './components/layout/AppShell.svelte';
@@ -18,6 +20,7 @@
   import InvitePage from './pages/InvitePage.svelte';
   import LoginPage from './pages/LoginPage.svelte';
   import ProjectPage from './pages/ProjectPage.svelte';
+  import SettingsPage from './pages/SettingsPage.svelte';
   import SharedListPage from './pages/SharedListPage.svelte';
   import TeamSettingsPage from './pages/TeamSettingsPage.svelte';
   import TodoListPage from './pages/TodoListPage.svelte';
@@ -58,6 +61,8 @@
 
   onMount(() => {
     void boot();
+    // Шрифты не влияют на возможность пользоваться приложением: они грузятся после первого показа.
+    loadFonts();
     return () => {
       stopTheme();
       stopBack();
@@ -71,6 +76,14 @@
   $effect(() => {
     if (route.name === 'login' && session.status === 'authenticated') router.replace(paths.root);
   });
+
+  // Язык аккаунта применяется после каждого входа — при открытии приложения и при восстановлении
+  // сессии. Текущий язык не отслеживается: иначе выбор в настройках откатывался бы к значению,
+  // которое аккаунт ещё не сохранил.
+  $effect(() => {
+    const user = session.user;
+    untrack(() => locale.sync(user));
+  });
 </script>
 
 {#snippet logo()}
@@ -83,17 +96,17 @@
 <Toast />
 
 {#if sdkFailed}
-  <StatusScreen icon={offline} title={t.auth.sdkFailed} hint={t.auth.sdkFailedHint}>
+  <StatusScreen icon={offline} title={m.auth_sdk_failed()} hint={m.auth_sdk_failed_hint()}>
     {#snippet action()}
-      <Button block onclick={() => void boot()}>{t.common.retry}</Button>
+      <Button block onclick={() => void boot()}>{m.common_retry()}</Button>
     {/snippet}
   </StatusScreen>
 {:else if session.status === 'checking'}
-  <StatusScreen icon={logo} title={t.app.name} />
+  <StatusScreen icon={logo} title={m.app_name()} />
 {:else if session.status === 'offline'}
-  <StatusScreen icon={offline} title={t.errors.offline} hint={t.errors.offlineHint}>
+  <StatusScreen icon={offline} title={m.errors_offline()} hint={m.errors_offline_hint()}>
     {#snippet action()}
-      <Button block onclick={() => void session.init()}>{t.common.retry}</Button>
+      <Button block onclick={() => void session.init()}>{m.common_retry()}</Button>
     {/snippet}
   </StatusScreen>
 {:else if route.name === 'shared'}
@@ -113,12 +126,14 @@
           <TodoListPage listId={route.params.listId!} />
         {:else if route.name === 'team-settings'}
           <TeamSettingsPage teamId={route.params.teamId!} />
+        {:else if route.name === 'settings'}
+          <SettingsPage />
         {:else if route.name === 'invite'}
           <InvitePage token={route.params.token!} />
         {:else}
-          <StatusScreen title={t.errors.pageNotFound}>
+          <StatusScreen title={m.errors_page_not_found()}>
             {#snippet action()}
-              <Button block onclick={() => router.replace(paths.root)}>{t.common.open}</Button>
+              <Button block onclick={() => router.replace(paths.root)}>{m.common_open()}</Button>
             {/snippet}
           </StatusScreen>
         {/if}
@@ -128,5 +143,5 @@
 {:else if session.status === 'anonymous'}
   <LoginPage />
 {:else}
-  <StatusScreen icon={logo} title={t.auth.expired} hint={t.auth.expiredHint} />
+  <StatusScreen icon={logo} title={m.auth_expired()} hint={m.auth_expired_hint()} />
 {/if}

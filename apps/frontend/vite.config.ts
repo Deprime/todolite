@@ -1,3 +1,4 @@
+import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
@@ -8,7 +9,9 @@ const backendUrl = `http://127.0.0.1:${process.env.PORT || 3000}`;
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [tailwindcss(), svelte()],
+  // Paraglide JS compiles messages/*.json into src/paraglide (git-ignored) before every dev
+  // run and build; `bun run check` does the same for svelte-check, which runs without Vite.
+  plugins: [paraglideVitePlugin({ project: './project.inlang' }), tailwindcss(), svelte()],
   server: {
     port: 5173,
     // Same-origin API in development: cookies and the CSRF origin check work exactly as in

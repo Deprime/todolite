@@ -12,8 +12,12 @@
     <!--
       Официальный скрипт Telegram Mini Apps подключается из services/telegram-script.ts и только
       внутри Telegram: синхронный тег здесь задерживал бы показ приложения до ответа telegram.org.
+      Шрифты Google Fonts по той же причине подключает services/fonts.ts; здесь только предупреждение
+      о соединении.
     -->
     <link rel="preconnect" href="https://telegram.org" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   </head>
   <body>
     <div id="app"></div>

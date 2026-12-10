@@ -3,7 +3,7 @@
   import { MAX_ITEMS_PER_LIST, MAX_TITLE_LENGTH } from '@todolite/shared/constants';
   import { normalizeSingleLine } from '@todolite/shared/utils';
 
-  import { format, t } from '../../lib/texts';
+  import { m } from '../../paraglide/messages.js';
   import IconButton from '../ui/IconButton.svelte';
 
   interface Props {
@@ -49,16 +49,16 @@
       class="h-11 min-w-0 flex-1 bg-transparent text-sm/snug outline-none placeholder:text-hint"
       maxlength={MAX_TITLE_LENGTH}
       placeholder={full
-        ? format(t.list.limitReached, { limit: MAX_ITEMS_PER_LIST })
-        : t.list.addPlaceholder}
-      aria-label={t.list.addTask}
+        ? m.list_limit_reached({ limit: MAX_ITEMS_PER_LIST })
+        : m.list_add_placeholder()}
+      aria-label={m.list_add_task()}
       enterkeyhint="done"
       autocomplete="off"
       disabled={full || disabled}
       onkeydown={onKeydown}
     />
     <IconButton
-      label={t.list.addTask}
+      label={m.list_add_task()}
       onclick={submit}
       disabled={!value.trim() || full || disabled}
     >
@@ -67,7 +67,7 @@
   </div>
   {#if count >= MAX_ITEMS_PER_LIST - 5 && !full}
     <p class="mt-1 px-1 text-xs text-hint" aria-live="polite">
-      {format(t.list.taskCounter, { count, limit: MAX_ITEMS_PER_LIST })}
+      {m.list_task_counter({ count, limit: MAX_ITEMS_PER_LIST })}
     </p>
   {/if}
 </form>

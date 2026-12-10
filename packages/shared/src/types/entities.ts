@@ -1,4 +1,5 @@
 import type { ProjectColor, ProjectIcon } from '../constants/projects.js';
+import type { Locale } from '../enums/locale.js';
 import type { TeamRole } from '../enums/team-role.js';
 import type { TodoStatus } from '../enums/todo-status.js';
 import type { Progress } from '../utils/progress.js';
@@ -12,7 +13,10 @@ export interface UserDto {
   firstName: string;
   lastName: string | null;
   photoUrl: string | null;
+  /** Language of the Telegram client, taken from initData. */
   languageCode: string | null;
+  /** Interface language chosen in the settings; null — not chosen, the device language is used. */
+  locale: Locale | null;
   createdAt: string;
 }
 

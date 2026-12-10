@@ -2,6 +2,8 @@
 **/node_modules
 **/dist
 **/.svelte-kit
+apps/frontend/src/paraglide
+apps/frontend/project.inlang/cache
 
 # Never ship secrets or runtime data into an image.
 .env

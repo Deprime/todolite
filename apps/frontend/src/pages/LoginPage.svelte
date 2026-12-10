@@ -1,7 +1,7 @@
 <script lang="ts">
   import Logo from '@lucide/svelte/icons/list-checks';
 
-  import { t } from '../lib/texts';
+  import { m } from '../paraglide/messages.js';
   import { ApiError } from '../services/api';
   import { session } from '../stores/session.svelte';
   import { toasts } from '../stores/toast.svelte';
@@ -16,7 +16,7 @@
     try {
       await session.loginDev(telegramId);
     } catch (error) {
-      toasts.error(error instanceof ApiError ? error.message : t.errors.unknown);
+      toasts.error(error instanceof ApiError ? error.message : m.errors_unknown());
       pending = null;
     }
   };
@@ -27,10 +27,15 @@
 {/snippet}
 
 {#if session.devUsers.length === 0}
-  <!-- В обычном браузере без dev-входа приложение открыть нельзя. -->
-  <StatusScreen icon={logo} title={t.auth.telegramOnly} hint={t.auth.telegramOnlyHint} />
+  <!-- В обычном браузере без dev-входа приложение открыть нельзя; dev-сборка подсказывает, как его включить. -->
+  <StatusScreen
+    icon={logo}
+    title={m.auth_telegram_only()}
+    hint={m.auth_telegram_only_hint()}
+    note={import.meta.env.DEV ? m.auth_dev_disabled_hint() : undefined}
+  />
 {:else}
-  <StatusScreen icon={logo} title={t.auth.devTitle} hint={t.auth.devHint}>
+  <StatusScreen icon={logo} title={m.auth_dev_title()} hint={m.auth_dev_hint()}>
     {#snippet action()}
       {#each session.devUsers as user (user.telegramId)}
         <Button

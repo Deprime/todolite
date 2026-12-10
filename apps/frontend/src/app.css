@@ -59,6 +59,12 @@
 
   --color-progress: #f59e0b;
   --color-done: #16a34a;
+
+  /* Inter и Noto Color Emoji приходят из Google Fonts (services/fonts.ts). Пока они не
+     загрузились или Google недоступен, текст и эмодзи показывают системные гарнитуры. */
+  --font-sans:
+    'Inter', 'Noto Color Emoji', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
 }
 
 @layer base {
@@ -72,15 +78,7 @@
 
   body {
     min-height: 100dvh;
-    font-family:
-      ui-sans-serif,
-      system-ui,
-      -apple-system,
-      'Segoe UI',
-      Roboto,
-      'Helvetica Neue',
-      Arial,
-      sans-serif;
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }

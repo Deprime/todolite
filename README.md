@@ -11,7 +11,12 @@ TodoLite — Telegram Mini App для совместных списков зад
 
 - Вход через Telegram (`initData`) и серверные сессии; для разработки интерфейса — dev-вход
   тестовыми пользователями (невозможен в production — процесс не стартует).
-- Команды с ролями `owner` / `member`, личная команда, приглашения по ссылке на 7 дней.
+- Интерфейс на русском и английском (Paraglide JS). Язык берётся из настроек аккаунта, затем из
+  языка клиента Telegram, затем из языка устройства; выбирается в настройках пользователя.
+- Шрифты Inter и Noto Color Emoji из Google Fonts — подключаются после первого показа и не
+  задерживают приложение; без доступа к Google Fonts остаются системные шрифты.
+- Команды с ролями `owner` / `member`, личная команда, приглашения по ссылке на 7 дней. Пригласить
+  в команду можно с главной (кнопка в шапке), из меню проекта и из настроек команды.
 - Проекты (цвет, иконка, описание) и списки задач: три статуса, быстрое добавление, изменение
   прямо в строке, сортировка перетаскиванием, лимит 30 задач.
 - Одновременная работа: оптимистичные изменения, опрос каждые 4 с, разрешение конфликтов версий
@@ -24,18 +29,31 @@ TodoLite — Telegram Mini App для совместных списков зад
 ## Стек
 
 Bun · TypeScript (strict) · Hono · SQLite (`bun:sqlite`) · Drizzle ORM + Drizzle Kit · Zod ·
-grammy · Svelte 5 (runes) · Vite · Tailwind CSS · Lucide · Telegram Mini Apps SDK · Bun Test ·
-ESLint · Prettier · Docker / Docker Compose.
+grammy · Svelte 5 (runes) · Vite · Tailwind CSS · Lucide · Telegram Mini Apps SDK · Paraglide JS
+(i18n) · Bun Test · ESLint · Prettier · Docker / Docker Compose.
 
 ## Структура репозитория
 
 ```
 apps/backend      Hono API, бот, воркер синхронизации, миграции (drizzle/)
-apps/frontend     Svelte 5 Mini App (Vite)
+apps/frontend     Svelte 5 Mini App (Vite); тексты интерфейса — messages/ru.json, messages/en.json
 packages/shared   Типы, zod-схемы, константы и утилиты для backend и frontend
 docs/             Архитектура, база данных, Telegram, API, развёртывание, прогресс
 scripts/          bun dev (два процесса), entrypoint контейнера
 ```
+
+### Тексты интерфейса
+
+Все надписи экранов — сообщения Paraglide JS в `apps/frontend/messages/`: `ru.json` и `en.json`
+с одними и теми же ключами. Новое сообщение добавляется в оба файла сразу,
+
+```json
+"team_invite_hint": "Ссылка действует 7 дней. Ею могут воспользоваться несколько человек."
+```
+
+и вызывается в коде как `m.team_invite_hint()` (с параметром — `m.home_delete_project_confirm({ name })`).
+Vite компилирует сообщения при каждом запуске и сборке; отдельный шаг не нужен. Правила —
+в [AGENTS.md](AGENTS.md).
 
 ## Быстрый старт (разработка без бота)
 
@@ -44,13 +62,22 @@ scripts/          bun dev (два процесса), entrypoint контейне
 ```bash
 bun install
 cp .env.example .env            # development-режим; бот не обязателен
-echo "DEV_AUTH_ENABLED=true" >> .env
+echo "DEV_AUTH_ENABLED=true" >> .env.local   # только локальная разработка
 bun run dev                     # backend :3000 + Vite :5173
 ```
 
 Откройте <http://localhost:5173> — вне Telegram приложение предлагает вход одним из четырёх
-тестовых пользователей. Публикация и приглашения в этом режиме выдают «бот не настроен»: для них
-нужен настоящий бот (см. [docs/TELEGRAM.md](docs/TELEGRAM.md)).
+тестовых пользователей. Флаг лежит в `.env.local`, а не в `.env`: Bun читает его поверх `.env`, а
+Docker и Compose — нет, поэтому dev-вход не попадёт в контейнер. Если экран предлагает открыть
+приложение в Telegram и внизу есть подсказка про `DEV_AUTH_ENABLED` — флаг не применился, проверьте
+`.env.local` и перезапустите `bun run dev`.
+
+Тестовые пользователи подражают разным языкам клиента Telegram: Алиса и Глеб — русский, Борис —
+английский, Вера — немецкий (его приложение не знает, язык останется прежним). Так видно, как
+выбирается язык при первом входе; «Выйти» и выбор языка — в настройках, куда ведёт аватар в шапке
+главного экрана. Публикация и приглашения без настроенного бота отвечают «бот не настроен»: для них
+нужны `TELEGRAM_BOT_USERNAME` и `TELEGRAM_APP_SHORT_NAME`, для публикации — ещё и работающий бот
+(см. [docs/TELEGRAM.md](docs/TELEGRAM.md)).
 
 Собранный фронтенд отдаёт сам backend — так приложение выглядит в production:
 
@@ -95,7 +122,7 @@ HTTPS-домен; понадобятся том `/app/data` и переменн�
 ## Проверки
 
 ```bash
-bun run typecheck     # tsc (shared, backend) + svelte-check (frontend)
+bun run typecheck     # tsc (shared, backend) + svelte-check (frontend); перед ним компилируются сообщения
 bun run lint          # ESLint
 bun run format:check  # Prettier
 bun test              # Bun Test: backend (Telegram заменён моком) + логика frontend

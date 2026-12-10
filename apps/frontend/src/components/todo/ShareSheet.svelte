@@ -5,7 +5,7 @@
   import Send from '@lucide/svelte/icons/send';
   import Share2 from '@lucide/svelte/icons/share-2';
 
-  import { t } from '../../lib/texts';
+  import { m } from '../../paraglide/messages.js';
   import { ApiError, api } from '../../services/api';
   import { telegram } from '../../services/telegram';
   import { toasts } from '../../stores/toast.svelte';
@@ -49,7 +49,7 @@
         phase = 'ready';
       } catch (error) {
         if (current !== request) return;
-        message = error instanceof ApiError ? error.message : t.errors.unknown;
+        message = error instanceof ApiError ? error.message : m.errors_unknown();
         phase = 'failed';
       }
     })();
@@ -61,7 +61,7 @@
     phase = 'sending';
     const outcome = await telegram.sharePrepared(prepared.preparedMessageId);
     if (outcome === 'sent') {
-      toasts.success(t.share.sent);
+      toasts.success(m.share_sent());
       onClose();
     } else {
       // Отмена или сбой: пользователь видит резервный способ и копирование ссылки.
@@ -73,51 +73,53 @@
   const shareViaBot = () => {
     if (!prepared) return;
     if (telegram.switchInline(prepared.fallbackQuery)) onClose();
-    else toasts.show(t.share.inlineUnavailable);
+    else toasts.show(m.share_inline_unavailable());
   };
 
   const copyLink = async () => {
     if (!prepared) return;
-    toasts.show((await telegram.copy(prepared.share.url)) ? t.share.linkCopied : t.errors.unknown);
+    toasts.show(
+      (await telegram.copy(prepared.share.url)) ? m.share_link_copied() : m.errors_unknown(),
+    );
   };
 </script>
 
-<BottomSheet {open} title={t.share.sheetTitle} {onClose}>
+<BottomSheet {open} title={m.share_sheet_title()} {onClose}>
   {#if firstPublication}
     <section
       class="mb-4 flex gap-3 rounded-xl bg-surface p-3 text-sm"
-      aria-label={t.share.warningTitle}
+      aria-label={m.share_warning_title()}
     >
       <span class="mt-0.5 shrink-0 text-muted" aria-hidden="true"><Eye size={20} /></span>
-      <p class="text-muted">{t.share.warning}</p>
+      <p class="text-muted">{m.share_warning()}</p>
     </section>
   {/if}
 
   {#if phase === 'preparing'}
-    <p class="py-2 text-sm text-muted">{t.share.preparing}</p>
+    <p class="py-2 text-sm text-muted">{m.share_preparing()}</p>
   {:else if phase === 'failed'}
     <p class="py-2 text-sm/snug text-danger">{message}</p>
   {:else if prepared}
     {#if phase === 'cancelled'}
-      <p class="mb-3 text-sm text-muted">{t.share.cancelled}.</p>
+      <p class="mb-3 text-sm text-muted">{m.share_cancelled()}.</p>
     {:else if phase === 'ready'}
       <p class="mb-3 text-sm text-muted">
         {canShareDirectly
-          ? t.share.chooseChatHint
+          ? m.share_choose_chat_hint()
           : telegram.available
-            ? t.share.viaBotHint
-            : t.share.browserHint}
+            ? m.share_via_bot_hint()
+            : m.share_browser_hint()}
       </p>
     {/if}
 
     <details class="text-sm text-muted">
-      <summary class="cursor-pointer py-2">{t.share.viewLink}</summary>
+      <summary class="cursor-pointer py-2">{m.share_view_link()}</summary>
       <div class="flex items-center gap-2 rounded-xl bg-surface px-3 py-2">
         <code class="min-w-0 flex-1 truncate text-xs text-muted">{prepared.share.url}</code>
         <button
           type="button"
           class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-link active:bg-divider"
-          aria-label={t.share.copyLink}
+          aria-label={m.share_copy_link()}
           onclick={copyLink}
         >
           <Copy size={18} aria-hidden="true" />
@@ -128,27 +130,27 @@
 
   {#snippet footer()}
     {#if phase === 'failed'}
-      <Button block variant="secondary" onclick={onClose}>{t.common.close}</Button>
+      <Button block variant="secondary" onclick={onClose}>{m.common_close()}</Button>
     {:else if phase === 'sending'}
-      <Button block loading>{t.share.chooseChat}</Button>
+      <Button block loading>{m.share_choose_chat()}</Button>
     {:else if canShareDirectly}
       <Button block onclick={shareViaChat}>
         <Send size={18} aria-hidden="true" />
-        {t.share.chooseChat}
+        {m.share_choose_chat()}
       </Button>
       {#if phase === 'cancelled'}
-        <Button variant="secondary" onclick={shareViaBot} title={t.share.viaBotHint}>
+        <Button variant="secondary" onclick={shareViaBot} title={m.share_via_bot_hint()}>
           <Share2 size={18} aria-hidden="true" />
-          {t.share.viaBotShort}
+          {m.share_via_bot_short()}
         </Button>
       {/if}
     {:else if prepared && telegram.available}
       <Button block onclick={shareViaBot}>
         <Share2 size={18} aria-hidden="true" />
-        {t.share.chooseChat}
+        {m.share_choose_chat()}
       </Button>
     {:else if prepared}
-      <Button block variant="secondary" onclick={onClose}>{t.common.close}</Button>
+      <Button block variant="secondary" onclick={onClose}>{m.common_close()}</Button>
     {/if}
   {/snippet}
 </BottomSheet>

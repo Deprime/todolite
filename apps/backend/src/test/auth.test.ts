@@ -365,6 +365,8 @@ describe('development authentication', () => {
     expect(me.body.user).toMatchObject({
       telegramId: devUser.telegramId,
       firstName: devUser.firstName,
+      // The language of the imitated Telegram client, not a hard-coded one.
+      languageCode: devUser.languageCode,
     });
 
     const unknown = await api(test.app, 'POST', '/api/v1/auth/dev', { body: { telegramId: 42 } });
@@ -532,7 +534,11 @@ describe('request hardening', () => {
     expect(unknown.body.error.code).toBe('NOT_FOUND');
     expect(unknown.headers.get('x-request-id')).toBeTruthy();
     expect(unknown.headers.get('x-content-type-options')).toBe('nosniff');
-    expect(unknown.headers.get('content-security-policy')).toContain("default-src 'self'");
+    const csp = unknown.headers.get('content-security-policy');
+    expect(csp).toContain("default-src 'self'");
+    // Google Fonts: the stylesheet comes from fonts.googleapis.com, the font files from gstatic.
+    expect(csp).toContain("style-src 'self' 'unsafe-inline' https://fonts.googleapis.com");
+    expect(csp).toContain("font-src 'self' https://fonts.gstatic.com");
     // Telegram Web embeds the Mini App in an iframe: framing must not be forbidden.
     expect(unknown.headers.get('x-frame-options')).toBeNull();
   });

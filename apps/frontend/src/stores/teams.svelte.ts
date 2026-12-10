@@ -43,6 +43,12 @@ class TeamsStore {
     if (this.currentId === teamId) this.select(null);
     await this.load();
   }
+
+  /** Пользователь вышел: список его команд не должен достаться тому, кто войдёт в этом окне. */
+  reset(): void {
+    this.teams = [];
+    this.loaded = false;
+  }
 }
 
 function readStoredTeamId(): string | null {

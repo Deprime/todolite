@@ -40,6 +40,10 @@ export interface AuthResponse {
   user: UserDto;
 }
 
+export interface UserResponse {
+  user: UserDto;
+}
+
 export interface TeamsResponse {
   teams: TeamDto[];
 }
@@ -110,6 +114,8 @@ export interface DevUserDto {
   firstName: string;
   lastName: string | null;
   username: string | null;
+  /** Language of the Telegram client the test user imitates; a real one brings it in initData. */
+  languageCode: string;
 }
 
 export interface DevAuthInfoResponse {

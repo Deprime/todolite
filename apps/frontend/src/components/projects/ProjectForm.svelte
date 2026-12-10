@@ -10,7 +10,7 @@
   import { normalizeSingleLine } from '@todolite/shared/utils';
   import Check from '@lucide/svelte/icons/check';
 
-  import { t } from '../../lib/texts';
+  import { m } from '../../paraglide/messages.js';
   import { ApiError, api } from '../../services/api';
   import BottomSheet from '../ui/BottomSheet.svelte';
   import Button from '../ui/Button.svelte';
@@ -64,14 +64,14 @@
       onSaved(result.project);
       onClose();
     } catch (caught) {
-      error = caught instanceof ApiError ? caught.message : t.errors.unknown;
+      error = caught instanceof ApiError ? caught.message : m.errors_unknown();
     } finally {
       saving = false;
     }
   };
 </script>
 
-<BottomSheet {open} title={project ? t.home.editProject : t.home.createProject} {onClose}>
+<BottomSheet {open} title={project ? m.home_edit_project() : m.home_create_project()} {onClose}>
   <form
     id="project-form"
     class="space-y-4"
@@ -80,10 +80,16 @@
       void save();
     }}
   >
-    <Input bind:value={name} label={t.common.name} maxlength={MAX_TITLE_LENGTH} {error} autofocus />
+    <Input
+      bind:value={name}
+      label={m.common_name()}
+      maxlength={MAX_TITLE_LENGTH}
+      {error}
+      autofocus
+    />
     <div>
       <label class="mb-1 block text-xs font-medium text-muted" for="project-description">
-        {t.home.projectDescription} ({t.common.optional})
+        {m.home_project_description()} ({m.common_optional()})
       </label>
       <textarea
         id="project-description"
@@ -95,14 +101,14 @@
     </div>
 
     <div>
-      <p class="mb-1.5 text-xs font-medium text-muted">{t.home.projectColor}</p>
-      <div class="flex flex-wrap gap-2" role="radiogroup" aria-label={t.home.projectColor}>
+      <p class="mb-1.5 text-xs font-medium text-muted">{m.home_project_color()}</p>
+      <div class="flex flex-wrap gap-2" role="radiogroup" aria-label={m.home_project_color()}>
         {#each PROJECT_COLORS as option (option)}
           <button
             type="button"
             role="radio"
             aria-checked={color === option}
-            aria-label={`${t.home.projectColor} ${option}`}
+            aria-label={`${m.home_project_color()} ${option}`}
             class="flex h-9 w-9 items-center justify-center rounded-full transition-transform duration-150 active:scale-90"
             style:background-color={option}
             onclick={() => (color = option)}
@@ -116,14 +122,14 @@
     </div>
 
     <div>
-      <p class="mb-1.5 text-xs font-medium text-muted">{t.home.projectIcon}</p>
-      <div class="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t.home.projectIcon}>
+      <p class="mb-1.5 text-xs font-medium text-muted">{m.home_project_icon()}</p>
+      <div class="flex flex-wrap gap-1.5" role="radiogroup" aria-label={m.home_project_icon()}>
         {#each PROJECT_ICONS as option (option)}
           <button
             type="button"
             role="radio"
             aria-checked={icon === option}
-            aria-label={`${t.home.projectIcon} ${option}`}
+            aria-label={`${m.home_project_icon()} ${option}`}
             class="flex h-10 w-10 items-center justify-center rounded-xl text-xl transition-colors duration-150 {icon ===
             option
               ? 'bg-divider'
@@ -138,7 +144,7 @@
   </form>
   {#snippet footer()}
     <Button block type="submit" form="project-form" loading={saving} disabled={!name.trim()}>
-      {t.common.save}
+      {m.common_save()}
     </Button>
   {/snippet}
 </BottomSheet>

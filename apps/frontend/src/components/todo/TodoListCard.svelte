@@ -2,7 +2,7 @@
   import type { TodoListWithStatsDto } from '@todolite/shared';
   import Link from '@lucide/svelte/icons/link';
 
-  import { t } from '../../lib/texts';
+  import { m } from '../../paraglide/messages.js';
   import ProgressBar from '../ui/ProgressBar.svelte';
 
   interface Props {
@@ -26,8 +26,8 @@
       {#if shared}
         <span
           class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface text-muted"
-          title={t.list.published}
-          aria-label={t.list.published}
+          title={m.list_published()}
+          aria-label={m.list_published()}
         >
           <Link size={13} aria-hidden="true" />
         </span>
@@ -39,6 +39,6 @@
   </span>
   <span class="shrink-0 text-sm font-semibold tabular-nums">
     {list.progress.done}
-    <span class="font-normal text-muted">{t.common.of} {list.progress.total}</span>
+    <span class="font-normal text-muted">{m.common_of()} {list.progress.total}</span>
   </span>
 </button>

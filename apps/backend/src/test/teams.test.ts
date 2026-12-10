@@ -322,6 +322,7 @@ describe('teams', () => {
       'id',
       'languageCode',
       'lastName',
+      'locale',
       'photoUrl',
       'telegramId',
       'username',

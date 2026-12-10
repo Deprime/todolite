@@ -4,7 +4,7 @@
   import X from '@lucide/svelte/icons/x';
 
   import { dialog } from '../../lib/dialog';
-  import { t } from '../../lib/texts';
+  import { m } from '../../paraglide/messages.js';
   import IconButton from './IconButton.svelte';
 
   interface Props {
@@ -24,7 +24,7 @@
     <button
       type="button"
       class="absolute inset-0 h-full w-full cursor-default bg-black/40"
-      aria-label={t.common.close}
+      aria-label={m.common_close()}
       transition:fade={{ duration: 150 }}
       onclick={onClose}
     ></button>
@@ -41,7 +41,7 @@
         {#if title}
           <h2 class="flex-1 py-2 text-base font-semibold">{title}</h2>
         {/if}
-        <IconButton label={t.common.close} onclick={onClose}>
+        <IconButton label={m.common_close()} onclick={onClose}>
           <X size={20} aria-hidden="true" />
         </IconButton>
       </div>

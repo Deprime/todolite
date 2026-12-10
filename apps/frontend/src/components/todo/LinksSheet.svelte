@@ -3,7 +3,7 @@
   import Copy from '@lucide/svelte/icons/copy';
   import Link from '@lucide/svelte/icons/link';
 
-  import { plural, t } from '../../lib/texts';
+  import { m } from '../../paraglide/messages.js';
   import { ApiError, api } from '../../services/api';
   import { telegram } from '../../services/telegram';
   import { toasts } from '../../stores/toast.svelte';
@@ -38,7 +38,7 @@
     } catch (error) {
       if (current !== request) return;
       status = 'failed';
-      toasts.error(error instanceof ApiError ? error.message : t.errors.unknown);
+      toasts.error(error instanceof ApiError ? error.message : m.errors_unknown());
     }
   };
 
@@ -51,34 +51,34 @@
   });
 
   const copy = async (url: string) => {
-    toasts.show((await telegram.copy(url)) ? t.share.linkCopied : t.errors.unknown);
+    toasts.show((await telegram.copy(url)) ? m.share_link_copied() : m.errors_unknown());
   };
 
   const revoke = async () => {
     if (!revoking) return;
     try {
       await api.shares.revoke(revoking.id);
-      toasts.show(t.share.revoked);
+      toasts.show(m.share_revoked());
       revoking = null;
       onChanged();
       await load();
     } catch (error) {
-      toasts.error(error instanceof ApiError ? error.message : t.errors.unknown);
+      toasts.error(error instanceof ApiError ? error.message : m.errors_unknown());
     }
   };
 </script>
 
-<BottomSheet {open} title={t.share.linksTitle} {onClose}>
-  <p class="mb-3 text-sm text-muted">{t.share.linksHint}</p>
+<BottomSheet {open} title={m.share_links_title()} {onClose}>
+  <p class="mb-3 text-sm text-muted">{m.share_links_hint()}</p>
 
   {#if status === 'loading'}
-    <p class="py-2 text-sm text-muted">{t.common.loading}</p>
+    <p class="py-2 text-sm text-muted">{m.common_loading()}</p>
   {:else if status === 'failed'}
-    <Button variant="secondary" size="sm" onclick={load}>{t.common.retry}</Button>
+    <Button variant="secondary" size="sm" onclick={load}>{m.common_retry()}</Button>
   {:else if shares.length === 0}
     <p class="flex items-center gap-2 py-2 text-sm/snug text-muted">
       <Link size={18} aria-hidden="true" />
-      {t.share.noLinks}
+      {m.share_no_links()}
     </p>
   {:else}
     <ul class="space-y-2">
@@ -86,14 +86,14 @@
         <li class="rounded-xl bg-surface p-3">
           <p class="mb-1 text-xs text-muted tabular-nums">
             {share.publicationsCount}
-            {plural(share.publicationsCount, t.share.publications)}
+            {m.share_publications({ count: share.publicationsCount })}
           </p>
           <div class="flex items-center gap-2">
             <code class="min-w-0 flex-1 truncate text-xs">{share.url}</code>
             <button
               type="button"
               class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-link active:bg-divider"
-              aria-label={t.share.copyLink}
+              aria-label={m.share_copy_link()}
               onclick={() => copy(share.url)}
             >
               <Copy size={18} aria-hidden="true" />
@@ -105,7 +105,7 @@
               class="mt-2 text-sm font-semibold text-danger"
               onclick={() => (revoking = share)}
             >
-              {t.share.revoke}
+              {m.share_revoke()}
             </button>
           {/if}
         </li>
@@ -116,9 +116,9 @@
 
 <ConfirmDialog
   open={revoking !== null}
-  title={t.share.revoke}
-  message={t.share.revokeConfirm}
-  confirmLabel={t.share.revoke}
+  title={m.share_revoke()}
+  message={m.share_revoke_confirm()}
+  confirmLabel={m.share_revoke()}
   danger
   onConfirm={revoke}
   onCancel={() => (revoking = null)}

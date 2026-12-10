@@ -26,16 +26,17 @@
 
 ### users
 
-| Колонка                                      | Тип     | Примечание                                  |
-| -------------------------------------------- | ------- | ------------------------------------------- |
-| `id`                                         | TEXT PK |                                             |
-| `telegram_id`                                | INTEGER | UNIQUE; идентификатор пользователя Telegram |
-| `username`                                   | TEXT    |                                             |
-| `first_name`                                 | TEXT    |                                             |
-| `last_name`                                  | TEXT    |                                             |
-| `photo_url`                                  | TEXT    |                                             |
-| `language_code`                              | TEXT    |                                             |
-| `created_at`, `updated_at`, `last_active_at` | INTEGER |                                             |
+| Колонка                                      | Тип     | Примечание                                                     |
+| -------------------------------------------- | ------- | -------------------------------------------------------------- |
+| `id`                                         | TEXT PK |                                                                |
+| `telegram_id`                                | INTEGER | UNIQUE; идентификатор пользователя Telegram                    |
+| `username`                                   | TEXT    |                                                                |
+| `first_name`                                 | TEXT    |                                                                |
+| `last_name`                                  | TEXT    |                                                                |
+| `photo_url`                                  | TEXT    |                                                                |
+| `language_code`                              | TEXT    | язык клиента Telegram из initData                              |
+| `locale`                                     | TEXT    | язык интерфейса из настроек (`ru` \| `en`); `NULL` — не выбран |
+| `created_at`, `updated_at`, `last_active_at` | INTEGER |                                                                |
 
 ### teams
 
@@ -183,6 +184,8 @@ bun run db:migrate      # 3. применить к базе из DATABASE_PATH (
 Миграции применяются автоматически при старте сервера и в entrypoint контейнера — отдельный шаг
 при развёртывании не нужен. Откат миграций не поддерживается: исправляйте новой миграцией.
 Сгенерированные файлы не редактируйте вручную: Drizzle Kit сверяет журнал с базой.
+
+Файлы миграций: `0000_init.sql` — вся схема, `0001_users_locale.sql` — колонка `users.locale`.
 
 `bun run db:generate` только читает схему и не подключается к базе. `DATABASE_PATH` из
 `apps/backend/drizzle.config.ts` нужен одному Drizzle Kit для его собственных команд работы с базой

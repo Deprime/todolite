@@ -26,12 +26,39 @@ export interface IssuedSession {
 /**
  * Predefined test users for developing the UI outside Telegram. Available only when
  * DEV_AUTH_ENABLED=true; the config loader refuses to start production with it on.
+ * `languageCode` is the Telegram client language each of them imitates, so the interface
+ * language picked on first launch can be checked without a real client: "de" is a language
+ * the app does not speak.
  */
 export const DEV_USERS: DevUserDto[] = [
-  { telegramId: 100_000_001, firstName: 'Алиса', lastName: 'Тест', username: 'alice_dev' },
-  { telegramId: 100_000_002, firstName: 'Борис', lastName: 'Тест', username: 'boris_dev' },
-  { telegramId: 100_000_003, firstName: 'Вера', lastName: null, username: 'vera_dev' },
-  { telegramId: 100_000_004, firstName: 'Глеб', lastName: 'Тест', username: null },
+  {
+    telegramId: 100_000_001,
+    firstName: 'Алиса',
+    lastName: 'Тест',
+    username: 'alice_dev',
+    languageCode: 'ru',
+  },
+  {
+    telegramId: 100_000_002,
+    firstName: 'Борис',
+    lastName: 'Тест',
+    username: 'boris_dev',
+    languageCode: 'en',
+  },
+  {
+    telegramId: 100_000_003,
+    firstName: 'Вера',
+    lastName: null,
+    username: 'vera_dev',
+    languageCode: 'de',
+  },
+  {
+    telegramId: 100_000_004,
+    firstName: 'Глеб',
+    lastName: 'Тест',
+    username: null,
+    languageCode: 'ru',
+  },
 ];
 
 /** Double guard: dev auth requires both the flag and a non-production environment. */
@@ -70,7 +97,7 @@ export function authenticateAsDevUser(
     firstName: devUser.firstName,
     lastName: devUser.lastName,
     username: devUser.username,
-    languageCode: 'ru',
+    languageCode: devUser.languageCode,
     photoUrl: null,
   });
   const session = createSession(ctx, user.id);

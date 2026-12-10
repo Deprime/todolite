@@ -5,7 +5,14 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['**/dist/', '**/node_modules/', '**/.svelte-kit/', 'apps/backend/drizzle/', 'data/'],
+    ignores: [
+      '**/dist/',
+      '**/node_modules/',
+      '**/.svelte-kit/',
+      'apps/backend/drizzle/',
+      'apps/frontend/src/paraglide/',
+      'data/',
+    ],
   },
   js.configs.recommended,
   tseslint.configs.recommended,

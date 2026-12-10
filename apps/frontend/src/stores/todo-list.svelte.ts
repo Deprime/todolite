@@ -3,7 +3,7 @@ import { LIST_POLL_INTERVAL_MS } from '@todolite/shared/constants';
 import { nextTodoStatus } from '@todolite/shared/enums';
 
 import { ListSync, type ListClient, type ListSyncEvent } from '../features/list/list-sync';
-import { t } from '../lib/texts';
+import { m } from '../paraglide/messages.js';
 import { ApiError, api } from '../services/api';
 import { Poller } from '../services/polling';
 import { telegram } from '../services/telegram';
@@ -74,10 +74,10 @@ class TodoListStore {
         this.status = 'gone';
         this.goneMessage =
           error.status === 403
-            ? t.errors.accessLost
+            ? m.errors_access_lost()
             : error.status === 410
               ? error.message
-              : t.errors.listDeleted;
+              : m.errors_list_deleted();
         return;
       }
       // Уже показанное состояние остаётся: следующий poll повторит попытку сам.
@@ -140,7 +140,7 @@ class TodoListStore {
       // Сообщение и уход со страницы — забота страницы, которая следит за `status`.
       this.poller?.stop();
       this.status = 'gone';
-      this.goneMessage = event.forbidden ? t.errors.accessLost : t.errors.listDeleted;
+      this.goneMessage = event.forbidden ? m.errors_access_lost() : m.errors_list_deleted();
       return;
     }
     telegram.haptic.error();

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { normalizeSingleLine } from '@todolite/shared/utils';
 
-  import { t } from '../../lib/texts';
+  import { m } from '../../paraglide/messages.js';
   import { ApiError } from '../../services/api';
   import BottomSheet from './BottomSheet.svelte';
   import Button from './Button.svelte';
@@ -25,11 +25,15 @@
     title,
     label,
     value: initial = '',
-    submitLabel = t.common.save,
+    submitLabel,
     maxlength = 100,
     onSave,
     onClose,
   }: Props = $props();
+
+  // Значение по умолчанию — производное: текст задаётся один раз при создании компонента и иначе
+  // не следовал бы за сменой языка интерфейса.
+  const submitText = $derived(submitLabel ?? m.common_save());
 
   const formId = `prompt-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -55,7 +59,7 @@
       await onSave(clean);
       onClose();
     } catch (caught) {
-      error = caught instanceof ApiError ? caught.message : t.errors.unknown;
+      error = caught instanceof ApiError ? caught.message : m.errors_unknown();
     } finally {
       saving = false;
     }
@@ -74,7 +78,7 @@
   </form>
   {#snippet footer()}
     <Button block type="submit" form={formId} loading={saving} disabled={!value.trim()}>
-      {submitLabel}
+      {submitText}
     </Button>
   {/snippet}
 </BottomSheet>

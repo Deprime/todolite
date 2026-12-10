@@ -8,7 +8,7 @@
   import Trash from '@lucide/svelte/icons/trash';
 
   import { paths } from '../lib/router';
-  import { t } from '../lib/texts';
+  import { m } from '../paraglide/messages.js';
   import { ApiError, api } from '../services/api';
   import { Poller } from '../services/polling';
   import { router } from '../stores/router.svelte';
@@ -37,11 +37,11 @@
   /** Заголовок шапки: название списка или причина, почему его показать нельзя. */
   const title = $derived.by(() => {
     if (data?.list) return data.list.title;
-    if (data?.mode === 'revoked') return t.shared.revoked;
-    if (data?.mode === 'deleted') return t.shared.deleted;
-    if (status === 'invalid') return t.shared.invalid;
-    if (status === 'failed') return t.errors.loadFailed;
-    return t.common.loading;
+    if (data?.mode === 'revoked') return m.shared_revoked();
+    if (data?.mode === 'deleted') return m.shared_deleted();
+    if (status === 'invalid') return m.shared_invalid();
+    if (status === 'failed') return m.errors_load_failed();
+    return m.common_loading();
   });
 
   const refresh = async (): Promise<void> => {
@@ -75,7 +75,7 @@
     <div class="min-w-0 flex-1 px-2">
       <p class="flex items-center gap-1.5 text-xs text-muted">
         <Eye size={14} aria-hidden="true" />
-        {t.shared.readonly}
+        {m.shared_readonly()}
       </p>
       <h1 class="truncate text-lg font-semibold">{title}</h1>
     </div>
@@ -85,21 +85,21 @@
     {#if status === 'loading'}
       <Skeleton lines={4} />
     {:else if status === 'invalid'}
-      <EmptyState title={t.shared.invalid} hint={t.shared.invalidHint} />
+      <EmptyState title={m.shared_invalid()} hint={m.shared_invalid_hint()} />
     {:else if status === 'failed'}
-      <EmptyState title={t.errors.loadFailed}>
+      <EmptyState title={m.errors_load_failed()}>
         {#snippet action()}
-          <Button onclick={refresh}>{t.common.retry}</Button>
+          <Button onclick={refresh}>{m.common_retry()}</Button>
         {/snippet}
       </EmptyState>
     {:else if data?.mode === 'revoked'}
-      <EmptyState title={t.shared.revoked} hint={t.shared.revokedHint}>
+      <EmptyState title={m.shared_revoked()} hint={m.shared_revoked_hint()}>
         {#snippet icon()}
           <Lock size={26} aria-hidden="true" />
         {/snippet}
       </EmptyState>
     {:else if data?.mode === 'deleted'}
-      <EmptyState title={t.shared.deleted}>
+      <EmptyState title={m.shared_deleted()}>
         {#snippet icon()}
           <Trash size={26} aria-hidden="true" />
         {/snippet}
@@ -111,13 +111,13 @@
           <ProgressBar value={progress.percent} class="flex-1" label={data.list.title} />
           <span class="shrink-0 text-sm font-semibold tabular-nums">
             {progress.done}
-            <span class="font-normal text-muted">{t.common.of} {progress.total}</span>
+            <span class="font-normal text-muted">{m.common_of()} {progress.total}</span>
           </span>
         </div>
       </div>
 
       {#if data.items.length === 0}
-        <p class="px-1 py-6 text-center text-sm text-muted">{t.list.empty}</p>
+        <p class="px-1 py-6 text-center text-sm text-muted">{m.list_empty()}</p>
       {:else}
         <!-- Управляющих элементов нет: только статусы и текст задач. -->
         <ul class="flex flex-col gap-1" aria-label={data.list.title}>

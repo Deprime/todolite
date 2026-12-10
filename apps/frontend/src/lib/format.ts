@@ -1,17 +1,31 @@
-/** Форматирование дат и имён. Локаль фиксирована, как и язык интерфейса. */
+/** Форматирование дат и имён. Даты форматируются на языке интерфейса — его передаёт вызывающий. */
 
-const DAY = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' });
-const DAY_WITH_TIME = new Intl.DateTimeFormat('ru-RU', {
-  day: 'numeric',
-  month: 'long',
-  hour: '2-digit',
-  minute: '2-digit',
-});
+import type { Locale } from '@todolite/shared/enums';
 
-export function formatDate(iso: string, withTime = false): string {
+const formatters = new Map<
+  Locale,
+  { day: Intl.DateTimeFormat; dayWithTime: Intl.DateTimeFormat }
+>();
+
+/** Дата без года в формате языка: «31 декабря» / «December 31». */
+export function formatDate(iso: string, locale: Locale, withTime = false): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
-  return (withTime ? DAY_WITH_TIME : DAY).format(date);
+  // Форматтеры создаются один раз на язык: это заметно дороже самого форматирования.
+  let pair = formatters.get(locale);
+  if (!pair) {
+    pair = {
+      day: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' }),
+      dayWithTime: new Intl.DateTimeFormat(locale, {
+        day: 'numeric',
+        month: 'long',
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+    };
+    formatters.set(locale, pair);
+  }
+  return (withTime ? pair.dayWithTime : pair.day).format(date);
 }
 
 /** «Иван Иванов», а при отсутствии имени — то, что есть. */

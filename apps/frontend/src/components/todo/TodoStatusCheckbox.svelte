@@ -3,7 +3,7 @@
   import Check from '@lucide/svelte/icons/check';
   import Clock from '@lucide/svelte/icons/clock';
 
-  import { format, t } from '../../lib/texts';
+  import { m } from '../../paraglide/messages.js';
 
   interface Props {
     status: TodoStatus;
@@ -16,8 +16,15 @@
 
   let { status, onclick, disabled = false, readonly = false }: Props = $props();
 
-  const statusLabel = $derived(t.list.status[status]);
-  const actionLabel = $derived(format(t.list.setStatus, { status: statusLabel }));
+  // Сообщения нельзя выбирать по вычисленному ключу (`m[key]`): компилятор видит только явные обращения.
+  const STATUS_LABELS: Record<TodoStatus, () => string> = {
+    default: () => m.list_status_default(),
+    in_progress: () => m.list_status_in_progress(),
+    done: () => m.list_status_done(),
+  };
+
+  const statusLabel = $derived(STATUS_LABELS[status]());
+  const actionLabel = $derived(m.list_set_status({ status: statusLabel }));
 </script>
 
 {#snippet mark()}

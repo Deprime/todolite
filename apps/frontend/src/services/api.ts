@@ -2,36 +2,42 @@
  * Клиент REST API (префикс /api/v1). Сессия — HttpOnly cookie, поэтому запросы идут с
  * `credentials: 'same-origin'`; ничего секретного на фронтенде нет.
  */
-import {
-  API_PREFIX,
-  type AcceptInvitationResponse,
-  type ApiErrorBody,
-  type AuthResponse,
-  type DevAuthInfoResponse,
-  type InvitationPreviewResponse,
-  type InvitationsResponse,
-  type ItemMutationResponse,
-  type ListsResponse,
-  type MembersResponse,
-  type PrepareShareResponse,
-  type ProjectResponse,
-  type ProjectsResponse,
-  type SetTodoItemStatusInput,
-  type SharesResponse,
-  type SharedListResponse,
-  type TeamInvitationDto,
-  type TeamResponse,
-  type TeamsResponse,
-  type TodoListDetailDto,
-  type TodoListDto,
-  type UpdateTodoItemInput,
-  type UpdateTodoListInput,
-  type ValidationErrorDetail,
-  type VersionResponse,
+// Корень shared реэкспортирует zod-схемы. Значения берутся только из подпути `constants`, а типы —
+// безусловным `import type`: импорт с одними лишь `type`-спецификаторами сборщик сохраняет как
+// настоящий и тянет схемы в бандл.
+import { API_PREFIX } from '@todolite/shared/constants';
+import type {
+  AcceptInvitationResponse,
+  ApiErrorBody,
+  AuthResponse,
+  CreateProjectInput,
+  DevAuthInfoResponse,
+  InvitationPreviewResponse,
+  InvitationsResponse,
+  ItemMutationResponse,
+  ListsResponse,
+  Locale,
+  MembersResponse,
+  PrepareShareResponse,
+  ProjectResponse,
+  ProjectsResponse,
+  SetTodoItemStatusInput,
+  SharesResponse,
+  SharedListResponse,
+  TeamInvitationDto,
+  TeamResponse,
+  TeamsResponse,
+  TodoListDetailDto,
+  TodoListDto,
+  UpdateProjectInput,
+  UpdateTodoItemInput,
+  UpdateTodoListInput,
+  UserResponse,
+  ValidationErrorDetail,
+  VersionResponse,
 } from '@todolite/shared';
-import type { CreateProjectInput, UpdateProjectInput } from '@todolite/shared';
 
-import { t } from '../lib/texts';
+import { m } from '../paraglide/messages.js';
 
 /** Ошибка API в едином формате бэкенда; status 0 — сеть недоступна. */
 export class ApiError extends Error {
@@ -90,7 +96,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError(0, 'NETWORK', t.errors.network);
+    throw new ApiError(0, 'NETWORK', m.errors_network());
   }
 
   const text = await response.text();
@@ -110,7 +116,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     throw new ApiError(
       response.status,
       error?.code ?? 'HTTP_ERROR',
-      error?.message ?? t.errors.unknown,
+      error?.message ?? m.errors_unknown(),
       error?.details,
       parsed.current,
     );
@@ -193,6 +199,10 @@ export const api = {
 
   shares: {
     revoke: (id: string) => del<void>(`/shares/${id}`),
+  },
+
+  users: {
+    updateLocale: (locale: Locale) => patch<UserResponse>('/users/me', { locale }),
   },
 
   shared: {

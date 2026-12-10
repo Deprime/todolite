@@ -1,4 +1,4 @@
-import { t } from '../lib/texts';
+import { m } from '../paraglide/messages.js';
 
 export type ToastKind = 'info' | 'success' | 'error';
 
@@ -30,7 +30,7 @@ class ToastStore {
   }
 
   error(message: string): void {
-    this.show(message || t.errors.unknown, 'error', 4_200);
+    this.show(message || m.errors_unknown(), 'error', 4_200);
   }
 
   dismiss(id: number): void {

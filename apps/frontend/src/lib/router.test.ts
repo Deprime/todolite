@@ -14,6 +14,7 @@ describe('matchRoute', () => {
     expect(matchRoute('/lists/l1')).toEqual({ name: 'list', params: { listId: 'l1' } });
     expect(matchRoute('/invite/tok')).toEqual({ name: 'invite', params: { token: 'tok' } });
     expect(matchRoute('/shared/tok')).toEqual({ name: 'shared', params: { token: 'tok' } });
+    expect(matchRoute('/settings')).toEqual({ name: 'settings', params: {} });
     expect(matchRoute('/login')).toEqual({ name: 'login', params: {} });
   });
 
@@ -41,6 +42,7 @@ describe('paths', () => {
     expect(paths.list('l1')).toBe('/lists/l1');
     expect(paths.invite('invite_a')).toBe('/invite/invite_a');
     expect(paths.shared('list_a')).toBe('/shared/list_a');
+    expect(paths.settings).toBe('/settings');
     expect(paths.login).toBe('/login');
     for (const path of [paths.home('t1'), paths.list('l1'), paths.shared('x')]) {
       expect(matchRoute(path).name).not.toBe('not-found');

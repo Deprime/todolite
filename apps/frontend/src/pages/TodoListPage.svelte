@@ -11,7 +11,7 @@
 
   import { sortable } from '../features/sort/sortable';
   import { paths } from '../lib/router';
-  import { format, t } from '../lib/texts';
+  import { m } from '../paraglide/messages.js';
   import { ApiError } from '../services/api';
   import { telegram } from '../services/telegram';
   import { router } from '../stores/router.svelte';
@@ -49,7 +49,7 @@
     detail ? computeProgress(detail.items.map((item) => item.status)) : null,
   );
   const deleteMessage = $derived(
-    detail ? format(t.home.deleteListConfirm, { name: detail.list.title }) : '',
+    detail ? m.home_delete_list_confirm({ name: detail.list.title }) : '',
   );
 
   onMount(() => {
@@ -65,9 +65,9 @@
   });
 
   const menuItems = $derived.by(() => [
-    { label: t.common.rename, icon: Pencil, onSelect: () => (renameOpen = true) },
-    { label: t.share.linksTitle, icon: Link, onSelect: () => (linksOpen = true) },
-    { label: t.common.delete, icon: Trash, danger: true, onSelect: () => (deleteOpen = true) },
+    { label: m.common_rename(), icon: Pencil, onSelect: () => (renameOpen = true) },
+    { label: m.share_links_title(), icon: Link, onSelect: () => (linksOpen = true) },
+    { label: m.common_delete(), icon: Trash, danger: true, onSelect: () => (deleteOpen = true) },
   ]);
 
   const leave = () => {
@@ -79,10 +79,10 @@
     try {
       await todoList.removeList();
       deleteOpen = false;
-      toasts.show(t.common.deleted);
+      toasts.show(m.common_deleted());
       leave();
     } catch (error) {
-      toasts.error(error instanceof ApiError ? error.message : t.errors.unknown);
+      toasts.error(error instanceof ApiError ? error.message : m.errors_unknown());
     } finally {
       deleting = false;
     }
@@ -94,7 +94,7 @@
     <div class="min-w-0 flex-1 px-2">
       <!-- Длинное название переносится на вторую строку, а не обрезается кнопками справа. -->
       <h1 class="line-clamp-2 text-lg leading-tight font-semibold break-words">
-        {detail?.list.title ?? t.common.loading}
+        {detail?.list.title ?? m.common_loading()}
       </h1>
       <p class="flex items-center gap-1.5 text-xs text-muted">
         <span
@@ -106,7 +106,7 @@
         {#if progress && progress.total > 0}
           <span class="shrink-0 tabular-nums">
             {progress.done}
-            {t.common.of}
+            {m.common_of()}
             {progress.total}
           </span>
         {/if}
@@ -117,10 +117,10 @@
     </div>
     {#snippet actions()}
       {#if ready}
-        <Button size="sm" onclick={() => (shareOpen = true)}>
+        <Button size="sm" aria-label={m.list_share()} onclick={() => (shareOpen = true)}>
           <Share2 size={16} aria-hidden="true" />
         </Button>
-        <Dropdown items={menuItems} label={t.common.moreActions} iconTrigger>
+        <Dropdown items={menuItems} label={m.common_more_actions()} iconTrigger>
           <Ellipsis size={20} aria-hidden="true" />
         </Dropdown>
       {/if}
@@ -146,14 +146,14 @@
     {#if todoList.status === 'loading'}
       <Skeleton lines={4} />
     {:else if todoList.status === 'failed'}
-      <EmptyState title={t.errors.loadFailed}>
+      <EmptyState title={m.errors_load_failed()}>
         {#snippet action()}
-          <Button onclick={() => todoList.refresh()}>{t.common.retry}</Button>
+          <Button onclick={() => todoList.refresh()}>{m.common_retry()}</Button>
         {/snippet}
       </EmptyState>
     {:else if detail}
       {#if detail.items.length === 0}
-        <EmptyState title={t.list.empty} hint={t.list.emptyHint}>
+        <EmptyState title={m.list_empty()} hint={m.list_empty_hint()}>
           {#snippet icon()}
             <Inbox size={26} aria-hidden="true" />
           {/snippet}
@@ -205,17 +205,17 @@
 />
 <PromptSheet
   open={renameOpen}
-  title={t.list.rename}
-  label={t.common.name}
+  title={m.list_rename()}
+  label={m.common_name()}
   value={detail?.list.title}
   onClose={() => (renameOpen = false)}
   onSave={(title) => todoList.renameList(title)}
 />
 <ConfirmDialog
   open={deleteOpen}
-  title={t.list.delete}
+  title={m.list_delete()}
   message={deleteMessage}
-  confirmLabel={t.common.delete}
+  confirmLabel={m.common_delete()}
   danger
   loading={deleting}
   onConfirm={removeList}

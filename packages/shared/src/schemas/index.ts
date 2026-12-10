@@ -6,3 +6,4 @@ export * from './share.schema.js';
 export * from './team.schema.js';
 export * from './todo-item.schema.js';
 export * from './todo-list.schema.js';
+export * from './user.schema.js';

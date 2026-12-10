@@ -1,10 +1,11 @@
 import { eq, inArray } from 'drizzle-orm';
-import type { UserDto } from '@todolite/shared';
+import type { Locale, UserDto } from '@todolite/shared';
 
 import type { AppContext } from '../../app/context.js';
 import { MESSAGES } from '../../config/messages.js';
 import { withTransaction } from '../../db/client.js';
 import { teamMembers, teams, users, type UserRow } from '../../db/schema.js';
+import { errors } from '../../utils/errors.js';
 import { newId } from '../../utils/crypto.js';
 import type { TelegramUserProfile } from '../../utils/telegram-init-data.js';
 
@@ -17,6 +18,7 @@ export function toUserDto(row: UserRow): UserDto {
     lastName: row.lastName,
     photoUrl: row.photoUrl,
     languageCode: row.languageCode,
+    locale: row.locale,
     createdAt: row.createdAt.toISOString(),
   };
 }
@@ -77,6 +79,8 @@ export function upsertTelegramUser(ctx: AppContext, profile: TelegramUserProfile
       id: newId(),
       telegramId: profile.telegramId,
       ...profileFields,
+      // A new user has not chosen the interface language yet.
+      locale: null,
       createdAt: now,
       updatedAt: now,
       lastActiveAt: now,
@@ -105,6 +109,15 @@ export function touchLastActive(ctx: AppContext, userId: string): void {
 
 export function findUserById(ctx: AppContext, userId: string): UserRow | null {
   return ctx.db.select().from(users).where(eq(users.id, userId)).get() ?? null;
+}
+
+/** Saves the interface language chosen in the settings; a Telegram login never touches it. */
+export function updateUserLocale(ctx: AppContext, userId: string, locale: Locale): UserRow {
+  ctx.db.update(users).set({ locale, updatedAt: ctx.now() }).where(eq(users.id, userId)).run();
+  const user = findUserById(ctx, userId);
+  // The session was valid a moment ago, but the user is gone: the same answer as elsewhere.
+  if (!user) throw errors.unauthorized();
+  return user;
 }
 
 export function findUsersByIds(ctx: AppContext, userIds: string[]): UserRow[] {

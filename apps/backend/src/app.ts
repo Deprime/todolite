@@ -17,6 +17,7 @@ import { createPublicShareRoutes, createShareRoutes } from './modules/sharing/sh
 import { createTeamRoutes } from './modules/teams/team.routes.js';
 import { createItemRoutes } from './modules/todo-items/todo-item.routes.js';
 import { createListRoutes } from './modules/todo-lists/todo-list.routes.js';
+import { createUserRoutes } from './modules/users/user.routes.js';
 import { csrfProtection } from './middleware/csrf.js';
 import { apiNotFound, errorHandler } from './middleware/errors.js';
 import { requestId } from './middleware/request-id.js';
@@ -50,12 +51,13 @@ export function createApp(ctx: AppContext, options: AppOptions = {}): Hono<AppEn
         crossOriginOpenerPolicy: false,
         contentSecurityPolicy: {
           defaultSrc: ["'self'"],
-          // telegram.org hosts the official Mini Apps script included by index.html.
+          // telegram.org hosts the official Mini Apps script, Google Fonts the Inter and
+          // Noto Color Emoji stylesheets and font files; both are added after the first paint.
           scriptSrc: ["'self'", 'https://telegram.org'],
-          styleSrc: ["'self'", "'unsafe-inline'"],
+          styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
           imgSrc: ["'self'", 'data:', 'https:'],
           connectSrc: ["'self'"],
-          fontSrc: ["'self'"],
+          fontSrc: ["'self'", 'https://fonts.gstatic.com'],
           objectSrc: ["'none'"],
           baseUri: ["'self'"],
           formAction: ["'self'"],
@@ -84,6 +86,7 @@ export function createApp(ctx: AppContext, options: AppOptions = {}): Hono<AppEn
   app.route(`${API_PREFIX}/items`, createItemRoutes());
   app.route(`${API_PREFIX}/shares`, createShareRoutes());
   app.route(`${API_PREFIX}/shared`, createPublicShareRoutes());
+  app.route(`${API_PREFIX}/users`, createUserRoutes());
 
   app.get(`${API_PREFIX}/health`, (c) => {
     let database: 'ok' | 'error' = 'ok';

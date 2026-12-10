@@ -3,10 +3,11 @@
   import type { InvitationPreviewDto } from '@todolite/shared';
   import CircleCheck from '@lucide/svelte/icons/circle-check';
 
-  import { paths } from '../lib/router';
   import { formatDate } from '../lib/format';
-  import { format, t } from '../lib/texts';
+  import { paths } from '../lib/router';
+  import { m } from '../paraglide/messages.js';
   import { ApiError, api } from '../services/api';
+  import { locale } from '../stores/locale.svelte';
   import { router } from '../stores/router.svelte';
   import { toasts } from '../stores/toast.svelte';
   import Button from '../components/ui/Button.svelte';
@@ -48,23 +49,23 @@
     joining = true;
     try {
       const result = await api.invitations.accept(token);
-      toasts.success(result.joined ? t.invite.joined : t.invite.alreadyMember);
+      toasts.success(result.joined ? m.invite_joined() : m.invite_already_member());
       // Ссылка приглашения больше не нужна: её запись в истории заменяется командой.
       router.replace(paths.home(result.teamId));
     } catch (error) {
-      toasts.error(error instanceof ApiError ? error.message : t.errors.unknown);
+      toasts.error(error instanceof ApiError ? error.message : m.errors_unknown());
       joining = false;
     }
   };
 </script>
 
 <div class="flex flex-1 flex-col">
-  <PageHeader title={t.invite.title} />
+  <PageHeader title={m.invite_title()} />
 
   <!-- Экран приглашения занимает весь просмотр: содержимое по центру. -->
   <div class="flex flex-1 flex-col justify-center px-4 py-6">
     {#if status === 'loading'}
-      <p class="text-center text-sm text-muted">{t.common.loading}</p>
+      <p class="text-center text-sm text-muted">{m.common_loading()}</p>
     {:else if status === 'ready' && preview}
       <div class="flex flex-col items-center gap-4 text-center">
         <span
@@ -75,54 +76,54 @@
         </span>
         <div>
           <p class="text-xs text-muted">
-            {format(t.invite.invitedBy, { name: preview.inviterName })}
+            {m.invite_invited_by({ name: preview.inviterName })}
           </p>
           <h2 class="mt-1 text-xl font-semibold break-words">{preview.teamName}</h2>
           <p class="mt-1 text-xs text-muted">
-            {format(t.invite.expires, { date: formatDate(preview.expiresAt) })}
+            {m.invite_expires({ date: formatDate(preview.expiresAt, locale.current) })}
           </p>
         </div>
         {#if preview.alreadyMember}
           <p class="flex items-center gap-1.5 text-sm text-muted">
             <CircleCheck size={16} class="text-done" aria-hidden="true" />
-            {t.invite.alreadyMember}
+            {m.invite_already_member()}
           </p>
           <Button
             variant="secondary"
             block
             onclick={() => router.replace(paths.home(preview?.teamId ?? ''))}
           >
-            {t.invite.openTeam}
+            {m.invite_open_team()}
           </Button>
         {:else}
           <Button block loading={joining} onclick={() => void join()} data-autofocus>
-            {t.invite.join}
+            {m.invite_join()}
           </Button>
         {/if}
       </div>
     {:else if status === 'invalid' || status === 'revoked' || status === 'expired'}
       <EmptyState
         title={status === 'invalid'
-          ? t.invite.invalid
+          ? m.invite_invalid()
           : status === 'revoked'
-            ? t.invite.revoked
-            : t.invite.expired}
+            ? m.invite_revoked()
+            : m.invite_expired()}
         hint={status === 'revoked'
           ? ''
           : status === 'expired'
-            ? t.invite.expiredHint
-            : t.invite.invalidHint}
+            ? m.invite_expired_hint()
+            : m.invite_invalid_hint()}
       >
         {#snippet action()}
           <Button variant="secondary" onclick={() => router.go(paths.root)}>
-            {t.common.close}
+            {m.common_close()}
           </Button>
         {/snippet}
       </EmptyState>
     {:else}
-      <EmptyState title={t.errors.loadFailed}>
+      <EmptyState title={m.errors_load_failed()}>
         {#snippet action()}
-          <Button onclick={load}>{t.common.retry}</Button>
+          <Button onclick={load}>{m.common_retry()}</Button>
         {/snippet}
       </EmptyState>
     {/if}

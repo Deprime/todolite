@@ -3,6 +3,9 @@ node_modules/
 
 # Build output
 apps/frontend/dist/
+# Compiled by Paraglide JS from apps/frontend/messages (Vite plugin or `bun run i18n:compile`)
+apps/frontend/src/paraglide/
+apps/frontend/project.inlang/cache/
 
 # SQLite database (WAL / SHM files included) and runtime artifacts
 data/*

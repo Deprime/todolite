@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { t } from '../../lib/texts';
+  import { m } from '../../paraglide/messages.js';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
 
@@ -20,25 +20,29 @@
     open,
     title,
     message,
-    confirmLabel = t.common.save,
+    confirmLabel,
     danger = false,
     loading = false,
     onConfirm,
     onCancel,
   }: Props = $props();
+
+  // Значение по умолчанию — производное, а не параметр деструктуризации: текст задаётся один раз
+  // при создании компонента и иначе не следовал бы за сменой языка интерфейса.
+  const confirmText = $derived(confirmLabel ?? m.common_save());
 </script>
 
 <Modal {open} {title} onClose={onCancel}>
   <p class="text-sm/snug leading-relaxed text-muted">{message}</p>
   {#snippet footer()}
-    <Button variant="ghost" onclick={onCancel} disabled={loading}>{t.common.cancel}</Button>
+    <Button variant="ghost" onclick={onCancel} disabled={loading}>{m.common_cancel()}</Button>
     <Button
       variant={danger ? 'danger' : 'primary'}
       onclick={onConfirm}
       {loading}
       data-autofocus={!danger || undefined}
     >
-      {confirmLabel}
+      {confirmText}
     </Button>
   {/snippet}
 </Modal>

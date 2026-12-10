@@ -2,6 +2,7 @@ import type { DevUserDto, UserDto } from '@todolite/shared';
 
 import { ApiError, api, onUnauthorized } from '../services/api';
 import { telegram } from '../services/telegram';
+import { teams } from './teams.svelte';
 
 export type SessionStatus =
   | 'checking'
@@ -47,12 +48,7 @@ class SessionStore {
         return;
       }
     }
-    try {
-      const info = await api.auth.devInfo();
-      this.devUsers = info.enabled ? info.users : [];
-    } catch {
-      this.devUsers = [];
-    }
+    await this.loadDevUsers();
     this.status = 'anonymous';
   }
 
@@ -64,8 +60,7 @@ class SessionStore {
 
   async logout(): Promise<void> {
     await api.auth.logout();
-    this.user = null;
-    this.status = telegram.available ? 'expired' : 'anonymous';
+    await this.drop();
   }
 
   /** Сессия истекла посреди работы: пробуем войти заново теми же средствами. */
@@ -77,11 +72,34 @@ class SessionStore {
         const result = await this.signIn();
         if (result !== 'ok') this.status = result;
       } else {
-        this.user = null;
-        this.status = 'anonymous';
+        await this.drop();
       }
     } finally {
       this.restoring = false;
+    }
+  }
+
+  /**
+   * Забывает пользователя: данные прошлого не должны достаться тому, кто войдёт в этом окне.
+   * Тестовых пользователей читает заново: пока сессия была действующей, список никто не загружал.
+   */
+  private async drop(): Promise<void> {
+    this.status = 'checking';
+    this.user = null;
+    teams.reset();
+    if (telegram.available) this.status = 'expired';
+    else {
+      await this.loadDevUsers();
+      this.status = 'anonymous';
+    }
+  }
+
+  private async loadDevUsers(): Promise<void> {
+    try {
+      const info = await api.auth.devInfo();
+      this.devUsers = info.enabled ? info.users : [];
+    } catch {
+      this.devUsers = [];
     }
   }
 

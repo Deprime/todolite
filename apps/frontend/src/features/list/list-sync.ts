@@ -17,7 +17,7 @@ import type {
   VersionResponse,
 } from '@todolite/shared';
 
-import { t } from '../../lib/texts';
+import { m } from '../../paraglide/messages.js';
 import { ApiError } from '../../services/api';
 
 export interface ListClient {
@@ -321,7 +321,7 @@ export class ListSync {
     } else {
       this.listeners.onEvent({
         type: 'failed',
-        message: error instanceof ApiError ? error.message : t.errors.unknown,
+        message: error instanceof ApiError ? error.message : m.errors_unknown(),
       });
     }
   }

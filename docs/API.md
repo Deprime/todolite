@@ -50,7 +50,8 @@ Base URL: `/api/v1`. Формат — JSON (UTF-8). Максимальный р�
 | 500  | `INTERNAL_ERROR`          | внутренняя ошибка (без подробностей в ответе)                     |
 
 `details` есть только у `VALIDATION_ERROR`; `current` — только у `VERSION_CONFLICT` и только
-для авторизованного участника команды.
+для авторизованного участника команды. Сообщения (`message` и в `details`) приходят на русском —
+это тексты бэкенда, клиент показывает их как есть.
 
 ## Rate limit
 
@@ -84,7 +85,8 @@ Base URL: `/api/v1`. Формат — JSON (UTF-8). Максимальный р�
 
 `POST /auth/telegram` — единственный вход в production: проверяется подпись initData и срок
 `auth_date`. `503 TELEGRAM_NOT_CONFIGURED`, если токен бота не задан. `/auth/dev` существует
-только при `DEV_AUTH_ENABLED=true` вне production.
+только при `DEV_AUTH_ENABLED=true` вне production; каждый тестовый пользователь в `users` несёт
+`languageCode` — язык клиента Telegram, который он имитирует (`ru`, `en`, `de`, `ru`).
 
 ```json
 {
@@ -96,10 +98,23 @@ Base URL: `/api/v1`. Формат — JSON (UTF-8). Максимальный р�
     "lastName": "Тест",
     "photoUrl": null,
     "languageCode": null,
+    "locale": null,
     "createdAt": "2026-12-10T00:00:00.000Z"
   }
 }
 ```
+
+`user` — один и тот же объект во всех ответах: `languageCode` — язык клиента Telegram из initData,
+`locale` — язык интерфейса, выбранный в настройках (`ru` | `en`); `null` — не выбран, тогда клиент
+пользуется языком Telegram или устройства.
+
+## Users (auth)
+
+| Метод   | Путь        | Тело                 | Успех          | Особое                        |
+| ------- | ----------- | -------------------- | -------------- | ----------------------------- |
+| `PATCH` | `/users/me` | `{ "locale": "en" }` | `200 { user }` | язык вне `ru` \| `en` — `422` |
+
+Сохраняет язык интерфейса в аккаунте; вход через Telegram это значение не перезаписывает.
 
 ## Teams (auth)
 

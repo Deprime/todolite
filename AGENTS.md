@@ -8,23 +8,24 @@
 
 Все команды — из корня репозитория. Нужен Bun 1.4.2+.
 
-| Команда                            | Что делает                                                                                                   |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `bun install`                      | Зависимости всех workspace-пакетов (изолированная установка)                                                 |
-| `bun run dev`                      | backend с авто-перезапуском (`PORT` из `.env`, по умолчанию 3000) + Vite (:5173, прокси `/api` на этот порт) |
-| `bun run dev:backend`              | только backend, `bun --watch`                                                                                |
-| `bun run dev:frontend`             | только Vite                                                                                                  |
-| `bun run build`                    | production-сборка фронтенда в `apps/frontend/dist`                                                           |
-| `bun run start`                    | backend, который отдаёт собранный фронтенд                                                                   |
-| `bun run typecheck`                | `tsc` для shared и backend + `svelte-check` для frontend                                                     |
-| `bun run lint`                     | ESLint                                                                                                       |
-| `bun run format`                   | Prettier (запись); `format:check` — проверка                                                                 |
-| `bun test`                         | Bun Test: backend и логика frontend                                                                          |
-| `bun run db:generate`              | Сгенерировать миграцию из `apps/backend/src/db/schema.ts`                                                    |
-| `bun run db:migrate`               | Применить миграции (`DATABASE_PATH`)                                                                         |
-| `bun run db:backup`                | Резервная копия работающей базы (`VACUUM INTO`) с проверкой                                                  |
-| `bun run db:audit`                 | Выражения Drizzle, которые построены, но не исполнены                                                        |
-| `bun run --cwd apps/backend proto` | Прототип Telegram-интеграции (этап 0), нужен настоящий токен                                                 |
+| Команда                                    | Что делает                                                                                                              |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `bun install`                              | Зависимости всех workspace-пакетов (изолированная установка)                                                            |
+| `bun run dev`                              | backend с авто-перезапуском (`PORT` из `.env`, по умолчанию 3000) + Vite (:5173, прокси `/api` на этот порт)            |
+| `bun run dev:backend`                      | только backend, `bun --watch`                                                                                           |
+| `bun run dev:frontend`                     | только Vite                                                                                                             |
+| `bun run build`                            | production-сборка фронтенда в `apps/frontend/dist`                                                                      |
+| `bun run start`                            | backend, который отдаёт собранный фронтенд                                                                              |
+| `bun run typecheck`                        | `tsc` для shared и backend + `svelte-check` для frontend                                                                |
+| `bun run lint`                             | ESLint                                                                                                                  |
+| `bun run format`                           | Prettier (запись); `format:check` — проверка                                                                            |
+| `bun test`                                 | Bun Test: backend и логика frontend                                                                                     |
+| `bun run db:generate`                      | Сгенерировать миграцию из `apps/backend/src/db/schema.ts`                                                               |
+| `bun run db:migrate`                       | Применить миграции (`DATABASE_PATH`)                                                                                    |
+| `bun run db:backup`                        | Резервная копия работающей базы (`VACUUM INTO`) с проверкой                                                             |
+| `bun run db:audit`                         | Выражения Drizzle, которые построены, но не исполнены                                                                   |
+| `bun run --cwd apps/frontend i18n:compile` | Скомпилировать сообщения Paraglide (`messages/*.json` → `src/paraglide/`); `dev`, `build` и `typecheck` делают это сами |
+| `bun run --cwd apps/backend proto`         | Прототип Telegram-интеграции (этап 0), нужен настоящий токен                                                            |
 
 Вложенные скрипты вызывайте как `bun run --cwd <пакет> <скрипт>`: форма
 `bun --cwd <пакет> run <скрипт>` в Bun 1.4 печатает справку и ничего не запускает, а конвейер
@@ -55,15 +56,19 @@ apps/frontend/src/
   pages/ components/     Экраны и компоненты Svelte 5
   features/list/         ListSync — оптимистичные изменения и конфликт версий (чистый TS)
   features/sort/         Drag-and-drop (действие `sortable`, расчёт позиции)
-  services/              API-клиент, опрос, фасад Telegram SDK, загрузка скрипта Telegram
-  stores/                Состояние (`.svelte.ts`): session, router, teams, todoList, toasts
-  lib/texts.ts           Все пользовательские тексты интерфейса
+  services/              API-клиент, опрос, фасад Telegram SDK, загрузка скрипта Telegram и шрифтов
+  stores/                Состояние (`.svelte.ts`): session, locale, router, teams, todoList, toasts
+  lib/                   Чистые функции: маршрутизация, форматирование, выбор языка
+apps/frontend/messages/          Сообщения интерфейса ru.json и en.json (формат inlang)
+apps/frontend/project.inlang/    Настройки Paraglide JS; результат компиляции — src/paraglide/ (в .gitignore)
 packages/shared/src/     Типы, zod-схемы, константы, enums, утилиты
 ```
 
 Правило зависимостей: `apps/*` импортируют `packages/shared`, но не друг друга. Frontend
 импортирует из shared только подпути `constants`, `enums`, `utils` и типы — корневой импорт
-потянет zod в бандл.
+потянет zod в бандл. Типы из корня — только как `import type { … } from '@todolite/shared'`:
+импорт с одними inline-спецификаторами (`import { type A } from '@todolite/shared'`) сборщик
+сохраняет как настоящий, и zod снова попадает в бандл (лишние 87 КБ).
 
 ## Инварианты — нарушать нельзя
 
@@ -102,8 +107,14 @@ packages/shared/src/     Типы, zod-схемы, константы, enums, у
   `utils/errors.ts`; сообщения для пользователей — на русском.
 - Схема БД: правка в `db/schema.ts` → `bun run db:generate` → коммит SQL в
   `apps/backend/drizzle/`. Внутри `withTransaction` — только синхронные вызовы Drizzle.
-- Текст интерфейса — в `apps/frontend/src/lib/texts.ts`. Доступность: у кнопок-иконок есть
-  `aria-label`, у полей — подписи.
+- Текст интерфейса — сообщения Paraglide JS: запись в `apps/frontend/messages/ru.json` и `en.json`
+  (ключи `snake_case`), в коде — `import { m } from '…/paraglide/messages.js'` и `m.ключ()` или
+  `m.ключ({ параметр })`. Оба каталога содержат одни и те же ключи и подстановки — это проверяет
+  `lib/i18n.test.ts`. Сообщение выбирается только явным обращением `m.ключ`, не по вычисленному
+  ключу. Не храните результат `m.ключ()` в состоянии: текст вычисляется при каждом вызове и так
+  следует за языком интерфейса (`stores/locale`). Новый язык: запись в `LOCALES`
+  (`packages/shared/src/enums/locale.ts`), `locales` в `project.inlang/settings.json` и новый
+  каталог в `messages/`. Доступность: у кнопок-иконок есть `aria-label`, у полей — подписи.
 - Фронтенд: Svelte 5 runes (`$state`, `$derived`, `$props`), без stores из Svelte 4. SDK Telegram —
   только через фасад `services/telegram.ts`.
 
@@ -133,3 +144,14 @@ packages/shared/src/     Типы, zod-схемы, константы, enums, у
   командой и срабатывает общий обработчик.
 - Пустое значение в `.env` означает «переменная не задана». Новые необязательные переменные
   добавляйте в `.env.example` пустыми: `config.test.ts` проверяет, что свежая копия стартует.
+- Результат компиляции Paraglide (`apps/frontend/src/paraglide/`) в git не попадает. После чистого
+  клона `svelte-check` и `tsc` не найдут `./paraglide/messages.js`, пока не выполнен
+  `bun run --cwd apps/frontend i18n:compile`; `bun run typecheck`, `build` и `dev` компилируют сами,
+  а `bun test` от скомпилированных сообщений не зависит — не добавляйте в тесты импорт `m`.
+- Формы множественного числа в каталоге — массив с одним вариантом выбора:
+  `"ключ": [{ "declarations": […], "selectors": […], "match": { "countPlural=one": …, "countPlural=*": … } }]`.
+  Без обёртки-массива компилятор считает `declarations` и `match` вложенными сообщениями и выдаёт
+  функции с текстом «input count» вместо форм слова.
+- `setLocale()` в Paraglide по умолчанию перезагружает страницу. Приложение вызывает его с
+  `{ reload: false }` и читает язык из `stores/locale` (`overwriteGetLocale`) — смена языка
+  перерисовывает интерфейс без перезагрузки.

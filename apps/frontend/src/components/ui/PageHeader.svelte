@@ -2,7 +2,8 @@
   import type { Snippet } from 'svelte';
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 
-  import { t } from '../../lib/texts';
+  import { paths } from '../../lib/router';
+  import { m } from '../../paraglide/messages.js';
   import { router } from '../../stores/router.svelte';
   import { telegram } from '../../services/telegram';
   import IconButton from './IconButton.svelte';
@@ -20,8 +21,15 @@
 
   let { title = '', children, actions, forceBack = false }: Props = $props();
 
-  // An in-app arrow is for the browser; Telegram has its own BackButton in the header.
-  const showBack = $derived(router.canBack && (forceBack || !telegram.available));
+  // Стрелка — для браузера: внутри Telegram кнопку «Назад» показывает сам клиент. После перезагрузки
+  // страницы истории приложения нет, но с любого экрана, кроме главного, должен быть выход на главный.
+  const showBack = $derived(
+    (router.canBack || router.route.name !== 'home') && (forceBack || !telegram.available),
+  );
+
+  const back = () => {
+    if (!router.back()) router.go(paths.root);
+  };
 </script>
 
 <header
@@ -29,7 +37,7 @@
 >
   <div class="mx-auto flex w-full max-w-lg items-center gap-1 px-2 py-2">
     {#if showBack}
-      <IconButton label={t.common.back} onclick={() => router.back()}>
+      <IconButton label={m.common_back()} onclick={back}>
         <ArrowLeft size={22} aria-hidden="true" />
       </IconButton>
     {/if}

@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { check, index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
-import { TEAM_ROLES, TODO_STATUSES } from '@todolite/shared';
+import { LOCALES, TEAM_ROLES, TODO_STATUSES } from '@todolite/shared';
 
 /**
  * SQLite schema. Conventions:
@@ -21,6 +21,9 @@ export const users = sqliteTable('users', {
   lastName: text('last_name'),
   photoUrl: text('photo_url'),
   languageCode: text('language_code'),
+  // Interface language chosen in the settings; null — not chosen. Unlike language_code, it is
+  // the user's own decision and is never overwritten by a Telegram login.
+  locale: text('locale', { enum: LOCALES }),
   createdAt: timestamp('created_at'),
   updatedAt: timestamp('updated_at'),
   lastActiveAt: timestamp('last_active_at'),

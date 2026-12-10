@@ -6,7 +6,7 @@
   import GripVertical from '@lucide/svelte/icons/grip-vertical';
   import Trash from '@lucide/svelte/icons/trash';
 
-  import { t } from '../../lib/texts';
+  import { m } from '../../paraglide/messages.js';
   import IconButton from '../ui/IconButton.svelte';
   import TodoStatusCheckbox from './TodoStatusCheckbox.svelte';
 
@@ -81,7 +81,7 @@
   {#if editing}
     <!-- Нажатие не уводит фокус из поля: строка остаётся в режиме редактирования до click. -->
     <IconButton
-      label={t.list.deleteTask}
+      label={m.list_delete_task()}
       tone="danger"
       onpointerdown={(event) => event.preventDefault()}
       onclick={remove}
@@ -100,7 +100,7 @@
         class="h-10 w-full rounded-lg bg-canvas px-2 text-sm/snug ring-2 ring-btn/40 outline-none"
         maxlength={MAX_TITLE_LENGTH}
         enterkeyhint="done"
-        aria-label={t.list.editTask}
+        aria-label={m.list_edit_task()}
         onkeydown={onKeydown}
         onfocusout={onInputFocusOut}
       />
@@ -109,7 +109,7 @@
         type="button"
         class="w-full py-2 text-left text-sm/snug wrap-break-word
          {item.status === 'done' ? 'text-muted line-through' : ''}"
-        title={t.common.edit}
+        title={m.common_edit()}
         {disabled}
         onclick={startEdit}
       >
@@ -123,7 +123,7 @@
       type="button"
       class="flex h-10 w-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-hint active:text-link disabled:opacity-40"
       data-drag-handle
-      aria-label={t.list.dragHandle}
+      aria-label={m.list_drag_handle()}
       {disabled}
     >
       <GripVertical size={18} aria-hidden="true" />

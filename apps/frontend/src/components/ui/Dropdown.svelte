@@ -56,9 +56,10 @@
       {@render children()}
     </IconButton>
   {:else}
+    <!-- max-w-full: триггер не шире своего места в шапке, иначе длинный текст наезжает на соседей. -->
     <button
       type="button"
-      class="flex min-h-10 items-center rounded-xl text-left"
+      class="flex min-h-10 max-w-full items-center rounded-xl text-left"
       aria-haspopup="menu"
       aria-expanded={open}
       onclick={toggle}

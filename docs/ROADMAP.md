@@ -42,7 +42,7 @@ Outbox в SQLite: изменение и задание синхронизаци�
 
 ## Этап 7. UI/UX
 
-Svelte 5 (runes), история через History API (hash занят параметрами Telegram `#tgwebapp_*`), тонкий фасад над `@telegram-apps/sdk`, оптимистичные обновления с повтором при 409, polling открытого списка, drag-and-drop на pointer-событиях, светлая и тёмная темы из `themeParams`, все тексты — в одном модуле.
+Svelte 5 (runes), история через History API (hash занят параметрами Telegram `#tgwebapp_*`), тонкий фасад над `@telegram-apps/sdk`, оптимистичные обновления с повтором при 409, polling открытого списка, drag-and-drop на pointer-событиях, светлая и тёмная темы из `themeParams`, все тексты — в сообщениях Paraglide JS на русском и английском (добавлено после MVP вместе с настройками пользователя и шрифтами Inter / Noto Color Emoji).
 
 ## Этап 8. Завершение
 

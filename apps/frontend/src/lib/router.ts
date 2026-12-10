@@ -5,7 +5,15 @@
  * Чистые функции без доступа к браузеру — их проверяют тесты.
  */
 export type RouteName =
-  'home' | 'project' | 'list' | 'team-settings' | 'invite' | 'shared' | 'login' | 'not-found';
+  | 'home'
+  | 'project'
+  | 'list'
+  | 'team-settings'
+  | 'settings'
+  | 'invite'
+  | 'shared'
+  | 'login'
+  | 'not-found';
 
 export interface Route {
   name: RouteName;
@@ -20,6 +28,7 @@ const TABLE: ReadonlyArray<readonly [RouteName, string]> = [
   ['list', '/lists/:listId'],
   ['invite', '/invite/:token'],
   ['shared', '/shared/:token'],
+  ['settings', '/settings'],
   ['login', '/login'],
   ['home', '/'],
 ];
@@ -73,6 +82,7 @@ export const paths = {
   project: (projectId: string) => buildPath('/projects/:projectId', { projectId }),
   list: (listId: string) => buildPath('/lists/:listId', { listId }),
   teamSettings: (teamId: string) => buildPath('/teams/:teamId/settings', { teamId }),
+  settings: '/settings',
   invite: (token: string) => buildPath('/invite/:token', { token }),
   shared: (token: string) => buildPath('/shared/:token', { token }),
   login: '/login',
