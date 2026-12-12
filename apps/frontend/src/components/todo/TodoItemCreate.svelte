@@ -35,8 +35,13 @@
   };
 </script>
 
+<!--
+  Полоса ровно ширине колонки приложения, без отрицательных отступов: форма, которая шире
+  колонки, на окне шириной до 520 px вылезает за правый край, и в клиентах с обычными полосами
+  прокрутки (Telegram Desktop) появляются обе полосы.
+-->
 <form
-  class="sticky bottom-0 -mx-4 mt-auto border-t border-divider bg-header/95 px-4 pt-2 pb-[calc(env(safe-area-inset-bottom,0px)+12px)] backdrop-blur"
+  class="sticky bottom-0 mt-auto border-t border-divider bg-header/95 px-2 pt-2 pb-[calc(env(safe-area-inset-bottom,0px)+12px)] backdrop-blur"
   onsubmit={(event) => {
     event.preventDefault();
     submit();

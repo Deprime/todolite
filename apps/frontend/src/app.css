@@ -74,6 +74,10 @@
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: none;
+    /* Приложение — одна колонка, вбок прокручивать нечего. Страховка от случайного перелива:
+       в Telegram Desktop и в обычном браузере полосы прокрутки занимают место, и горизонтальная
+       полоса заодно вызывает вертикальную — страница ровно высотой окна. */
+    overflow-x: hidden;
   }
 
   body {

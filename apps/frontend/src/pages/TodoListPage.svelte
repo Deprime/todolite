@@ -181,7 +181,7 @@
   </div>
 
   {#if ready}
-    <div class="mx-auto w-full max-w-lg px-2">
+    <div class="mx-auto w-full max-w-lg">
       <TodoItemCreate
         count={detail?.items.length ?? 0}
         onAdd={(title) => todoList.addItem(title)}
